@@ -216,7 +216,7 @@ def main():
     if os.environ.get("ECX_TEST_ON_STOP") == "0":
         return
     try:
-        payload = json.load(sys.stdin)
+        payload = json.loads(sys.stdin.buffer.read().decode("utf-8", "replace"))   # Windows reads a pipe as cp1252
     except ValueError:
         payload = {}
     root = toplevel(payload.get("cwd") or os.getcwd())
