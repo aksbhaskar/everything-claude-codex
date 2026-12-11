@@ -64,6 +64,30 @@ class Utf8(unittest.TestCase):
         """, ECX_DUO_CONTEXT=p, ECX_DUO_CATCHUP="0")
         self.assertIn(TEXT, brief)
 
+    def test_claude_gets_its_brief_file_as_utf8(self):
+        # The brief carries the catch-up of recent sessions, the goal and the context files: "→" is common.
+        brief = legacy(f"""
+            import asyncio, json
+            from duo import claude_agent
+            seen = {{}}
+
+            async def fake_exec(*cmd, **kw):   # read the brief file the agent hands to claude, then stop
+                with open(cmd[cmd.index("--append-system-prompt-file") + 1], encoding="utf-8") as f:
+                    seen["brief"] = f.read()
+                raise RuntimeError("stop here")
+
+            async def go():
+                claude_agent.asyncio.create_subprocess_exec = fake_exec
+                try:
+                    await claude_agent.ClaudeAgent(".", "sonnet", "medium").start({ascii(TEXT)}, "hi")
+                except RuntimeError:
+                    pass
+
+            asyncio.run(go())
+            print(json.dumps(seen.get("brief")))
+        """)
+        self.assertEqual(brief, TEXT)
+
     def test_protected_paths_with_non_ascii_names(self):
         home = tempfile.mkdtemp()
         os.makedirs(os.path.join(home, ".config", "ecx"))
