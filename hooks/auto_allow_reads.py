@@ -61,7 +61,7 @@ def allowed(hook):
 
 
 try:
-    if allowed(json.load(sys.stdin)):
+    if allowed(json.loads(sys.stdin.buffer.read().decode("utf-8", "replace"))):   # Windows reads a pipe as cp1252
         print(json.dumps({"hookSpecificOutput": {
             "hookEventName": "PermissionRequest",
             "decision": {"behavior": "allow"}}}))
