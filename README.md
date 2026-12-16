@@ -23,7 +23,7 @@
 
 <sub>A codeword told to Codex by voice reaches Claude a minute later without any file being read, duo plans blind and beats either agent alone, and the guard blocks <code>rm -rf ~</code>.</sub>
 
-**One memory for every coding agent you use, and two agents that beat one.** Claude Code and Codex share one memory and see each other's latest messages, so you start a task in one and finish it in the other without explaining anything twice. Put both on one task with `ecx duo` and they plan blind, check each other's work, and solved 3 of 6 hard SWE-bench issues where each alone solved 2. Cursor, Antigravity and OpenCode join through a bridge. Every session starts already knowing you and your project, a danger guard stops destructive commands before they run, your notes are searchable by meaning, and it keeps working from your phone with your laptop shut.
+**One memory for every coding agent you use, and two agents that beat one.** Claude Code and Codex share one memory and see each other's latest messages, so you start a task in one and finish it in the other without explaining anything twice. Put both on one task with `ecx duo`: they plan blind and check each other's work. In a first test on 6 hard SWE-bench issues, one run each, duo solved 3 and each agent alone 2. Cursor, Antigravity and OpenCode join through a bridge. Every session starts already knowing you and your project, a danger guard stops destructive commands before they run, your notes are searchable by meaning, and it keeps working from your phone with your laptop shut.
 
 Not a skills pack: it runs alongside packs like Superpowers instead of replacing them. Install it in 30 seconds.
 
@@ -43,7 +43,7 @@ you talk to either agent  ->  both remember  ->  your notes answer  ->  your pho
 
 ## Measured
 
-- **duo solved 3 of 6 of the hardest SWE-bench Verified issues**, against 2 for Claude Code alone and 2 for Codex alone, graded by the official harness. Each alone solved a different pair; duo kept both. ([details](bench/duo/RESULTS.md), [what it means](docs/two-models-fail-differently.md))
+- **duo solved 3 of 6 of the hardest SWE-bench Verified issues**, against 2 for Claude Code alone and 2 for Codex alone, one run each, graded by the official harness. Each alone solved a different pair; duo kept both. ([details](bench/duo/RESULTS.md), [what it means](docs/two-models-fail-differently.md))
 - **The danger guard stopped 50 of 50 destructive commands** rebuilt from public reports of coding agents wiping data (home folders, Windows drives, force pushes, dropped databases, deleted buckets), up from 24. That set is [gstack's public eval](https://github.com/garrytan/gstack-evals), where gstack's own guard stops 49. ([details](bench/guard/RESULTS.md))
 - **It stays quiet on real work:** replayed over 21,583 commands from six months of daily use, it asked on 2.7% and let 97.2% run with no prompt. Run `python3 bench/guard/history.py` to replay your own.
 

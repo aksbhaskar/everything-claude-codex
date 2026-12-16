@@ -4,7 +4,7 @@ The usual question is which coding agent is better. On the hardest issues we tri
 
 ## What we ran
 
-Six of the 45 issues that [SWE-bench Verified](https://www.swebench.com/) rates "1-4 hours" for a human, from Django, SymPy and pytest. Each agent got a fresh checkout at the issue's commit and the issue text, nothing else. The official `swebench` harness graded every fix in its Docker images. Claude Code ran on Sonnet, Codex on its default model, one run each.
+Six of the 42 issues that [SWE-bench Verified](https://www.swebench.com/) rates "1-4 hours" for a human, from Django, SymPy and pytest. Each agent got a fresh checkout at the issue's commit and the issue text, nothing else. The official `swebench` harness graded every fix in its Docker images. Claude Code ran on Sonnet, Codex on its default model, one run each.
 
 | Issue | Claude Code alone | Codex alone | Both, through duo |
 |---|---|---|---|
@@ -23,9 +23,9 @@ Full method and the script to rerun it: [`bench/duo/RESULTS.md`](../bench/duo/RE
 - **Same score, different wins.** Each agent solved two issues, but only one of those was the same. Claude got the Django date arithmetic bug; Codex got the SymPy matrix printing bug.
 - **Together they kept both wins.** duo, which runs both on one goal, solved every issue either one solved alone. Neither agent alone covered all three.
 - **They checked each other a lot.** Across the six duo runs: 221 messages, 52 cross-checks of each other's changes, and 3 formal objections backed by evidence.
-- **Cost is in the same range.** Claude Code alone cost $1.17 for all six issues; Codex alone used about 2.6M tokens.
+- **It takes longer.** duo needed 33 minutes for the six issues, the agents alone 4 and 10. We didn't record what duo cost.
 
-Six issues with one run each is a first signal. Run [`bench/duo/swe.py`](../bench/duo/swe.py) on more issues to check it on your own budget.
+Six issues with one run each is a first signal. We haven't let one agent try twice, so part of the gain may come from having two tries. Run [`bench/duo/swe.py`](../bench/duo/swe.py) on more issues to check it on your own budget.
 
 ## How to use this in your own work
 

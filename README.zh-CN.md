@@ -23,7 +23,7 @@
 
 <sub>通过语音告诉 Codex 的暗号，一分钟后 Claude 无需读取任何文件便能知晓；duo 盲审规划，表现超越单一 Agent；防护拦截 <code>rm -rf ~</code>。</sub>
 
-**让你使用的每一个编程 Agent 共享同一份记忆，两个 Agent 胜过一个。** Claude Code 与 Codex 共享同一份记忆，并能查看彼此的最新消息，你可以在其中一个中开启任务，在另一个中完成，无需重复解释。用 `ecx duo` 让两者同做一个任务：它们先各自盲写计划，再互相检查工作，在 6 个高难度 SWE-bench issue 中解决了 3 个，而各自单独只解决 2 个。Cursor、Antigravity 和 OpenCode 通过桥接加入。每次会话启动时都已了解你和你的项目，高危命令防护会在破坏性命令执行前将其拦截，你的笔记支持语义搜索，合上笔记本后依然可以在手机端继续工作。
+**让你使用的每一个编程 Agent 共享同一份记忆，两个 Agent 胜过一个。** Claude Code 与 Codex 共享同一份记忆，并能查看彼此的最新消息，你可以在其中一个中开启任务，在另一个中完成，无需重复解释。用 `ecx duo` 让两者同做一个任务：它们先各自盲写计划，再互相检查工作。在 6 个高难度 SWE-bench issue 的首次测试中（每个 issue 只运行一次），duo 解决了 3 个，两者单独各解决 2 个。Cursor、Antigravity 和 OpenCode 通过桥接加入。每次会话启动时都已了解你和你的项目，高危命令防护会在破坏性命令执行前将其拦截，你的笔记支持语义搜索，合上笔记本后依然可以在手机端继续工作。
 
 这不是一个单纯的 skills pack。它可以与 Superpowers 等扩展包协同运行，而不是取而代之。30 秒即可完成安装。
 
@@ -43,7 +43,7 @@ you talk to either agent  ->  both remember  ->  your notes answer  ->  your pho
 
 ## 实测表现
 
-- **duo 解决了 SWE-bench Verified 中难度最高的 6 个 issue 中的 3 个**，经由官方评测环境评分，Claude Code 单独解决了 2 个，Codex 单独解决了 2 个。两者各自解决的是不同的两个，duo 两个都保住了。（[详情](bench/duo/RESULTS.md)，[解读](docs/two-models-fail-differently.md)）
+- **duo 解决了 SWE-bench Verified 中难度最高的 6 个 issue 中的 3 个**（每个 issue 只运行一次，经由官方评测环境评分），Claude Code 单独解决了 2 个，Codex 单独解决了 2 个。两者各自解决的是不同的两个，duo 两个都保住了。（[详情](bench/duo/RESULTS.md)，[解读](docs/two-models-fail-differently.md)）
 - **高危命令防护成功拦截了全部 50 条破坏性命令（50/50）**，此前为 24 条。这些测试用例基于公开报道中 Coding Agent 抹除数据（家目录、Windows 驱动盘、强推代码、删库、删除存储桶）的真实事件构建。该测试集来自 [gstack 的公开评测](https://github.com/garrytan/gstack-evals)，gstack 自带的防护拦截了 49 条。（[详情](bench/guard/RESULTS.md)）
 - **在日常工作中很少打扰你：** 回放日常使用 6 个月以来的 21,583 条命令，仅对 2.7% 的命令弹出确认，97.2% 的命令无需任何提示直接放行。运行 `python3 bench/guard/history.py` 可回放你自己的历史命令。
 
