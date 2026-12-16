@@ -330,7 +330,7 @@ codex plugin marketplace add obsidianmd/obsidian-skills   # then install Obsidia
 
 ## 常见问题
 
-**我的数据会被发送到外部吗？** 记忆、hooks、agent-sync 以及基于语义和图像的搜索完全在你的本地机器上运行。手机模式仅推送到你拥有的 GitHub 仓库（请保持私有）。关系图谱使用 Ollama；其默认模型运行在 Ollama 的免费云端，因此在建立索引期间笔记文本会发送到该处。将 `ECX_LLM_MODEL` 设置为本地模型即可把所有数据都保留在你的笔记本电脑上。安装统计默认关闭，除非你同意（或传入 `--count-install`）：它每台机器仅从本仓库的 GitHub release 下载一个极小的文件，以 GitHub 的下载计数作为安装统计。不会上传任何关于你或你的 vault 的信息。
+**我的数据会被发送到外部吗？** 记忆、hooks、agent-sync 以及基于语义和图像的搜索完全在你的本地机器上运行。手机模式仅推送到你拥有的 GitHub 仓库（请保持私有）。关系图谱使用 Ollama；其默认模型运行在 Ollama 的免费云端，因此在建立索引期间笔记文本会发送到该处；搜索图谱时，你的问题和找到的笔记文本也会发送到该处。将 `ECX_LLM_MODEL` 设置为本地模型即可把所有数据都保留在你的笔记本电脑上。安装统计默认关闭，除非你同意（或传入 `--count-install`）：它每台机器仅从本仓库的 GitHub release 下载一个极小的文件，以 GitHub 的下载计数作为安装统计。不会上传任何关于你或你的 vault 的信息。
 
 **Obsidian 的官方连接器会取代 ECX 吗？** 不会，两者相辅相成。Obsidian 的插件教会每个 Agent 如何读写 Obsidian 笔记。ECX 则赋予 Agent 共享记忆及彼此的最新消息，在你发送首条消息前加载你的个人背景信息，保持笔记在手机端随时可达，并为整套环境提供安全防护。建议两者同时安装。
 

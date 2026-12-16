@@ -331,7 +331,7 @@ codex plugin marketplace add obsidianmd/obsidian-skills   # then install Obsidia
 
 ## FAQ
 
-**Is my data sent anywhere?** Memory, hooks, agent-sync and search by meaning and image run entirely on your machine. Phone mode pushes only to a GitHub repo you own (keep it private). The relationship graph uses Ollama; its default model runs on Ollama's free cloud, so note text is sent there while indexing. Set `ECX_LLM_MODEL` to a local model to keep everything on your laptop. The install count is off unless you say yes (or pass `--count-install`): it downloads one tiny file from this repo's GitHub releases, once per machine, and GitHub's download counter is the count. Nothing about you or your vault is sent.
+**Is my data sent anywhere?** Memory, hooks, agent-sync and search by meaning and image run entirely on your machine. Phone mode pushes only to a GitHub repo you own (keep it private). The relationship graph uses Ollama; its default model runs on Ollama's free cloud, so note text is sent there while indexing, and when you search the graph, your question and the note text it finds are sent too. Set `ECX_LLM_MODEL` to a local model to keep everything on your laptop. The install count is off unless you say yes (or pass `--count-install`): it downloads one tiny file from this repo's GitHub releases, once per machine, and GitHub's download counter is the count. Nothing about you or your vault is sent.
 
 **Does Obsidian's official connector replace ECX?** No, they stack. Obsidian's plugin teaches each agent how to read and write Obsidian notes. ECX gives the agents a shared memory and each other's latest messages, loads who you are before your first message, keeps your notes reachable from your phone, and guards the setup. Install both.
 
