@@ -13,6 +13,8 @@
     and no other vault still uses it. Ollama and its models stay installed.
   - the Antigravity, Cursor and OpenCode bridges (--with-agy / --with-cursor / --with-opencode)
   - settings files ECX created from nothing, once nothing else is left in them
+  - the vault and name install.py keeps in ~/.agent-sync/config.json (your agent mail stays)
+  - ~/.ecx once nothing is left in it
   - the skill links that point into this repo (skills you added yourself stay)
   - the curated skill packs (--with-packs): their links into ~/.ecx/packs, the checkouts there
     and ~/.ecx/packs.json
@@ -401,6 +403,50 @@ def clean_settings(vault):
         clean_file(path)
 
 
+def clean_sync_config(vault):
+    """The name, vault and agents install.py keeps in ~/.agent-sync/config.json. Only for the vault
+    it names: another vault's install is still there. Keys of your own (Telegram) and the mail stay."""
+    path = os.path.join(HOME, ".agent-sync", "config.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            cfg = json.load(f)
+    except (OSError, ValueError):
+        return
+    if not isinstance(cfg, dict) or not isinstance(cfg.get("vault"), str) \
+            or os.path.realpath(cfg["vault"]) != vault:
+        return
+    for key in ("user", "vault", "core", "without"):
+        cfg.pop(key, None)
+    if cfg.get("chat_md") == os.path.join(vault, "agents", "AGENT_CHAT.md"):   # a path you chose stays
+        del cfg["chat_md"]
+    created = os.path.exists(path + ".ecx-new")
+    if created and not cfg:
+        if not DRY:
+            os.remove(path)
+            os.remove(path + ".ecx-new")
+        say("-", f"{'would remove' if DRY else 'removed'} {short(path)} (ECX created it and nothing else is in it)")
+        return
+    if DRY:
+        say("~", f"would take out of {short(path)}: the vault and name ECX keeps there")
+        return
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(cfg, f, indent=2)
+        f.write("\n")
+    if created:
+        os.remove(path + ".ecx-new")          # it holds your own settings now: it stays
+    say("~", f"took out of {short(path)}: the vault and name ECX keeps there")
+
+
+def remove_ecx_dir():
+    """~/.ecx once the packs, venv and indexes are gone. The guard's log and anything else in it stay."""
+    d = os.path.join(HOME, ".ecx")
+    if not os.path.isdir(d) or os.listdir(d):
+        return
+    if not DRY:
+        os.rmdir(d)
+    say("-", f"{'would remove' if DRY else 'removed'} the empty folder {short(d)}")
+
+
 def strip_phone(cfg):
     n = strip_hooks(cfg, is_phone_sync)
     return [f"{n} phone sync hook{'s' if n != 1 else ''}"] if n else []
@@ -616,6 +662,7 @@ def main():
     print("Settings")
     ecx_plugin.unregister(DRY, say)
     clean_settings(vault)
+    clean_sync_config(vault)
     remove_vault_mcp(vault)
     remove_search(vault)
     remove_mcp(vault)
@@ -631,6 +678,7 @@ def main():
     print("Skills")
     remove_skill_links()
     ecx_packs.remove_all(HOME, DRY, say)
+    remove_ecx_dir()
     if last and os.path.realpath(last) != vault and any(
             is_ecx_command(c) for p in settings_paths(last)[2:] for c in hook_commands(p)):
         say("!", f"ECX is still set up in {short(last)}: run "

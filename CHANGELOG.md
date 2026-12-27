@@ -50,6 +50,7 @@ Everything merged since 2.0.0. Agent mail now wakes the other agent on Windows t
 - Phone sync pushes only notes, never other files you staged yourself, and no longer calls being offline a conflict [#275].
 - Agent mail is not lost after a crash or marked read before it was shown, and a full disk can't empty `hot.md` [#275].
 - The danger guard reads a command the way a shell does: it catches more hidden wipes and no longer asks about text in a commit message [#275].
+- Uninstall removes the name and vault ECX kept in `~/.agent-sync/config.json`, and `~/.ecx` once it is empty. Your agent mail and the guard's log stay [#282] (@Satyanshgaur).
 
 ### Changed
 - Claude Code and Codex are no longer required. `--no-claude` and `--no-codex` leave either one out, setup only sets up the agents you pick, and doctor checks only the agents the vault is set up for [#225].
@@ -414,3 +415,4 @@ The first tagged release. [Release notes](https://github.com/saksham10arora-dotc
 [#275]: https://github.com/saksham10arora-dotcom/ecx/pull/275
 [#276]: https://github.com/saksham10arora-dotcom/ecx/pull/276
 [#277]: https://github.com/saksham10arora-dotcom/ecx/pull/277
+[#282]: https://github.com/saksham10arora-dotcom/ecx/pull/282

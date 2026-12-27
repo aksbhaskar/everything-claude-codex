@@ -486,6 +486,50 @@ class AdvancedInstall(unittest.TestCase):
         self.assertEqual(self.read(self.mcp)["mcpServers"], {"qmd": {"command": "qmd", "args": ["mcp"]}})
         self.assertEqual(self.state()["level"], "keyword")
 
+    def test_missing_ensurepip_names_the_venv_package_and_keeps_keyword_search(self):
+        self.env["FAKE_VENV_NO_ENSUREPIP"] = "1"
+        out = self.install("--with-search", "advanced")
+        self.assertIn("sudo apt install python3.12-venv", out)
+        self.assertIn("--with-search advanced", out)
+        self.assertFalse(os.path.exists(self.venv))
+        self.assertEqual(self.read(self.mcp)["mcpServers"], {"qmd": {"command": "qmd", "args": ["mcp"]}})
+        self.assertEqual(self.state()["level"], "keyword")
+
+    def test_venv_failure_fallback_and_other_errors(self):
+        sys.path.insert(0, SCRIPTS)
+        try:
+            installer = load("install_under_test", INSTALL)
+        finally:
+            sys.path.remove(SCRIPTS)
+        installer.HOME, installer.DRY = self.home, False
+
+        def attempt(stdout="", stderr="", partial=False):
+            def fake_run(cmd, **kw):
+                if partial:
+                    os.makedirs(os.path.join(self.venv, "bin"), exist_ok=True)
+                    with open(ecx_advanced.venv_python(self.home), "w"):
+                        pass
+                return subprocess.CompletedProcess(cmd, 1, stdout=stdout, stderr=stderr)
+
+            buf = io.StringIO()
+            with mock.patch.object(installer.ecx_advanced, "python_version", return_value=(3, 13)), \
+                 mock.patch.object(installer.subprocess, "run", side_effect=fake_run), \
+                 mock.patch("sys.stdout", buf):
+                self.assertIsNone(installer.setup_advanced(self.vault, self.mcp, "", False, ""))
+            return buf.getvalue()
+
+        out = attempt(stdout="ensurepip is not\navailable.\n\n    apt install python3.13-venv\n", partial=True)
+        self.assertIn("sudo apt install python3.13-venv", out)
+        self.assertFalse(os.path.exists(self.venv))
+
+        out = attempt(stderr="The virtual environment was not created successfully because ensurepip is not available.")
+        self.assertIn("sudo apt install python3-venv", out)
+        self.assertIn("--with-search advanced", out)
+
+        out = attempt(stderr="first line\nPermission denied: '/root/.ecx/venv'\n")
+        self.assertIn("could not create ~/.ecx/venv (Permission denied: '/root/.ecx/venv'). Advanced search was skipped.", out)
+        self.assertNotIn("apt install", out)
+
     def test_without_npm_advanced_still_installs_and_doctor_warns_about_qmd(self):
         self.fake.remove("npm")
         out = self.install("--with-search", "advanced")

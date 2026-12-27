@@ -9,7 +9,9 @@ Behaviour is set with environment variables:
   FAKE_GH_PRIVATE=1       gh repo view --json isPrivate says private (otherwise public)
   FAKE_GH_TAKEN=a,b       repo names gh repo view finds (taken)
   FAKE_INSTALL_FAILS=1    npm / bun install fails
+  FAKE_INSTALL_EACCES=1   npm install fails with a global-folder permission error
   FAKE_PIP_FAILS=1        python -m pip install fails
+  FAKE_VENV_NO_ENSUREPIP=1  python -m venv fails because ensurepip is not available (Debian/Ubuntu)
   FAKE_PY_VERSION=3.9     what python -c reports as its version (otherwise 3.12)
   FAKE_IMPORT_FAILS=1     any other python -c fails (doctor's import check)
   FAKE_OLLAMA_FAILS=1     ollama pull fails
@@ -38,6 +40,14 @@ state = os.environ["FAKE_STATE"]
 with open(os.path.join(state, "calls.log"), "a") as f:
     f.write(json.dumps([name] + args) + "\n")
 if name in ("npm", "bun"):
+    if name == "npm" and os.environ.get("FAKE_INSTALL_EACCES") == "1":
+        sys.stderr.write("npm ERR! code EACCES\n"
+                         "npm ERR! syscall mkdir\n"
+                         "npm ERR! path /usr/local/lib/node_modules\n"
+                         "npm ERR! try running the command again as root/Administrator.\n"
+                         "npm ERR! A complete log of this run can be found in:\n"
+                         "npm ERR!     /tmp/npm-debug.log\n")
+        sys.exit(1)
     if os.environ.get("FAKE_INSTALL_FAILS") == "1":
         sys.stderr.write("install failed\n")
         sys.exit(1)
@@ -63,6 +73,15 @@ elif name == "python":
         else:
             sys.exit(1 if os.environ.get("FAKE_IMPORT_FAILS") == "1" else 0)
     elif args[:2] == ["-m", "venv"]:
+        if os.environ.get("FAKE_VENV_NO_ENSUREPIP") == "1":
+            print("The virtual environment was not created successfully because ensurepip is not\n"
+                  "available.  On Debian/Ubuntu systems, you need to install the python3-venv\n"
+                  "package using the following command.\n\n"
+                  "    apt install python3.12-venv\n\n"
+                  "You may need to use sudo with that command.  After installing the python3-venv\n"
+                  "package, recreate your virtual environment.\n\n"
+                  f"Failing command: {args[2]}/bin/python3")
+            sys.exit(1)
         bindir = os.path.join(args[2], "bin")
         os.makedirs(bindir, exist_ok=True)
         shutil.copy(os.path.abspath(sys.argv[0]), os.path.join(bindir, "python"))
@@ -165,10 +184,10 @@ class FakeTools:
                "GIT_COMMITTER_NAME": "Ada", "GIT_COMMITTER_EMAIL": "ada@example.com"}
         env["ECX_OLLAMA_HOST"] = "http://127.0.0.1:9"   # nothing listens there: a real Ollama is never asked
         for k in ("XDG_CONFIG_HOME", "XDG_CACHE_HOME", "GH_TOKEN", "GITHUB_TOKEN", "FAKE_GH_AUTH", "FAKE_GH_STALE_OTHER", "FAKE_GH_OLD", "FAKE_GH_PRIVATE",
-                  "FAKE_GH_TAKEN", "FAKE_INSTALL_FAILS", "ECX_VAULT", "ECX_DATA", "AGENT_SYNC_USER", "AGENT_SYNC_DIR",
+                  "FAKE_GH_TAKEN", "FAKE_INSTALL_FAILS", "FAKE_INSTALL_EACCES", "ECX_VAULT", "ECX_DATA", "AGENT_SYNC_USER", "AGENT_SYNC_DIR",
                   "CLAUDE_CONFIG_DIR", "CODEX_HOME", "ECX_ALLOW_PUBLIC_VAULT", "ECX_VENV_PYTHON", "ECX_LLM_MODEL",
-                  "ECX_EMBED_MODEL", "FAKE_PIP_FAILS", "FAKE_PY_VERSION", "FAKE_IMPORT_FAILS", "FAKE_OLLAMA_FAILS", "FAKE_CODEX_FAILS",
-                  "ECX_PACKS_BASE_URL", "ECX_PACKS_PINS"):
+                  "ECX_EMBED_MODEL", "FAKE_PIP_FAILS", "FAKE_VENV_NO_ENSUREPIP", "FAKE_PY_VERSION", "FAKE_IMPORT_FAILS",
+                  "FAKE_OLLAMA_FAILS", "FAKE_CODEX_FAILS", "ECX_PACKS_BASE_URL", "ECX_PACKS_PINS"):
             env.pop(k, None)
         return env
 

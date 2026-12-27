@@ -414,9 +414,16 @@ def setup_search(level, vault, mcp_path):
             r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
             qmd = shutil.which("qmd")
             if r.returncode != 0 or not qmd:
-                why = (r.stderr or r.stdout).strip().splitlines()[-1:] or ["qmd is not on PATH after the install"]
-                say("!", f"could not install qmd ({why[0][:160]}). Search was skipped; install it with "
-                         f"`{shown}`, then re-run with --with-search {level}.")
+                if (os.name != "nt" and r.returncode and shown.startswith("npm ")
+                        and ("EACCES" in r.stderr or "EACCES" in r.stdout)):
+                    say("!", "could not install qmd: npm can't write to its global folder. Search was skipped; "
+                             "run `npm config set prefix ~/.local`, make sure `~/.local/bin` is on PATH, "
+                             f"then re-run with --with-search {level}. Or install qmd with "
+                             "`bun install -g @tobilu/qmd` and re-run the installer.")
+                else:
+                    why = (r.stderr or r.stdout).strip().splitlines()[-1:] or ["qmd is not on PATH after the install"]
+                    say("!", f"could not install qmd ({why[0][:160]}). Search was skipped; install it with "
+                             f"`{shown}`, then re-run with --with-search {level}.")
                 return None
 
     if DRY:
@@ -520,9 +527,20 @@ def setup_advanced(vault, mcp_path, vpath, images, env_prefix):
                          "ECX_VENV_PYTHON at a newer Python (for example python3.12), then re-run with "
                          "--with-search advanced. Advanced search was skipped.")
                 return None
+            existed = os.path.exists(vdir)
             r = subprocess.run([creator, "-m", "venv", vdir], capture_output=True, text=True,
                                encoding="utf-8", errors="replace")
             if r.returncode != 0 or not os.path.isfile(vpy):
+                if not existed and os.path.isdir(vdir):
+                    shutil.rmtree(vdir, ignore_errors=True)
+                out = f"{r.stderr}\n{r.stdout}"
+                if re.search(r"ensurepip\s+is\s+not\s+available", out):
+                    m = re.search(r"^\s*apt\s+install\s+(python\S*-venv)\b", out, re.M)
+                    pkg = m.group(1) if m else "python3-venv"
+                    say("!", f"could not create {vdir.replace(HOME, '~')} ({pkg} is not installed): "
+                             f"install it with `sudo apt install {pkg}`, then re-run with "
+                             "--with-search advanced. Advanced search was skipped.")
+                    return None
                 why = (r.stderr or r.stdout).strip().splitlines()[-1:] or ["no python in it afterwards"]
                 say("!", f"could not create {vdir.replace(HOME, '~')} ({why[0][:160]}). Advanced search was skipped.")
                 return None

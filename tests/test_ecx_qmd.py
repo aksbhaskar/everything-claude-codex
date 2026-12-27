@@ -135,8 +135,25 @@ class Search(unittest.TestCase):
     def test_a_failed_qmd_install_is_said_and_skipped(self):
         self.env["FAKE_INSTALL_FAILS"] = "1"
         out = self.install("--with-search", "keyword")
-        self.assertIn("could not install qmd", out)
+        self.assertIn("could not install qmd (install failed). Search was skipped", out)
+        self.assertIn("npm install -g @tobilu/qmd", out)
+        self.assertNotIn("npm config set prefix", out)
         self.assertFalse(os.path.exists(self.mcp))
+
+    def test_npm_permission_failure_suggests_user_prefix_and_skips_search(self):
+        self.env["FAKE_INSTALL_EACCES"] = "1"
+        out = self.install("--with-search", "keyword")
+        self.assertIn("npm config set prefix ~/.local", out)
+        self.assertIn("~/.local/bin", out)
+        self.assertIn("bun install -g @tobilu/qmd", out)
+        self.assertIn("--with-search keyword", out)
+        self.assertNotIn("sudo", out)
+        self.assertNotIn("root/Administrator", out)
+        self.assertTrue(os.path.exists(os.path.join(self.vault, "AGENTS.md")))
+        self.assertFalse(os.path.exists(self.mcp))
+        self.assertFalse(os.path.exists(self.toml))
+        self.assertEqual(self.fake.calls("npm"), [["npm", "install", "-g", "@tobilu/qmd"]])
+        self.assertEqual(self.fake.calls("qmd"), [])
 
     def test_dry_run_changes_nothing_and_runs_nothing(self):
         self.own_settings()
