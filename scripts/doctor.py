@@ -293,7 +293,11 @@ def run(vault, quick=False):
         gh = which("gh")
         if gh and not quick:
             out = subprocess.run([gh, "repo", "view", remote, "--json", "isPrivate", "-q", ".isPrivate"], capture_output=True, text=True).stdout.strip()
-            check(out == "true", "vault repo is private", "make the vault repo private: it holds your notes")
+            if out in ("true", "false"):
+                check(out == "true", "vault repo is private", "make the vault repo private: it holds your notes")
+            else:   # signed out, offline, or not on GitHub
+                warn("could not check that the vault repo is private", "run: gh auth status. If the repo isn't on GitHub, "
+                     "make sure yourself that nobody else can read it: it holds your notes")
         phone_sync = "phone-vault/sync.sh" in " ".join(v + [c])
         if phone_sync and os.environ.get("ECX_ALLOW_PUBLIC_VAULT") != "1":
             # sync.sh confirms the repo is private through gh before every push, and skips the push if it can't
