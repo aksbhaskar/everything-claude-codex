@@ -7,8 +7,9 @@ set -u
 export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
 
 VAULT="${ECX_VAULT:-$HOME/vault}"
-# Claude's auto-memory for this project lives under ~/.claude/projects/<path with / -> ->/memory
-MEM="$HOME/.claude/projects/$(cd "$VAULT" 2>/dev/null && pwd -P | sed 's/[^A-Za-z0-9]/-/g')/memory"
+# Claude's auto-memory for this project lives under ~/.claude/projects/<path with / -> ->/memory.
+# On Windows that path is C:\Users\..., which Git Bash shows as /c/Users/... unless pwd gets -W.
+MEM="$HOME/.claude/projects/$(cd "$VAULT" 2>/dev/null && { pwd -W 2>/dev/null || pwd -P; } | sed 's/[^A-Za-z0-9]/-/g')/memory"
 STATE="$HOME/.vault-sync"
 LOCK="$STATE/lock"; PENDING="$STATE/pending"; LOG="$STATE/sync.log"
 mkdir -p "$STATE"

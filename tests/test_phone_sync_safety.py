@@ -1,6 +1,7 @@
 """sync.sh runs after every reply: it may push notes and nothing else, only to a private repo, and being offline is
 not a conflict. Everything runs in a temporary home against a bare repo on disk."""
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -154,6 +155,17 @@ export -f git
         os.remove(os.path.join(self.vault, ".remember", "2026-12-25.md"))
         self.sync("rsync() { return 127; }\nexport -f rsync")
         self.assertNotIn("context/remember/2026-12-25.md", self.pushed())
+
+    def test_claudes_memory_of_the_vault_reaches_the_phone(self):
+        # Claude Code names the folder after the vault's real path: on Windows C:/Users/..., not /c/Users/...
+        vault = os.path.realpath(self.vault)
+        name = re.sub(r"[^A-Za-z0-9]", "-", vault)
+        memory = os.path.join(self.home, ".claude", "projects", name, "memory")
+        os.makedirs(memory)
+        with open(os.path.join(memory, "MEMORY.md"), "w", encoding="utf-8") as f:
+            f.write("remembered\n")
+        self.sync(ECX_VAULT=vault)
+        self.assertEqual(self.pushed().get("context/memory/MEMORY.md"), "remembered\n")
 
 
 if __name__ == "__main__":
