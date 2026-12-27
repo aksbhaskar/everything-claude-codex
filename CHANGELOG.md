@@ -51,12 +51,17 @@ Everything merged since 2.0.0. Agent mail now wakes the other agent on Windows t
 - Agent mail is not lost after a crash or marked read before it was shown, and a full disk can't empty `hot.md` [#275].
 - The danger guard reads a command the way a shell does: it catches more hidden wipes and no longer asks about text in a commit message [#275].
 - Uninstall removes the name and vault ECX kept in `~/.agent-sync/config.json`, and `~/.ecx` once it is empty. Your agent mail and the guard's log stay [#282] (@Satyanshgaur).
+- Advanced search on Debian and Ubuntu names the missing `python3-venv` package, and removes the half-made `~/.ecx/venv` so the next run can start fresh [#287] (@Arxiel).
+- When npm may not write to its global folder, the installer says how to install qmd without `sudo` [#288] (@Ansh-vishwakarma26).
 
 ### Changed
 - Claude Code and Codex are no longer required. `--no-claude` and `--no-codex` leave either one out, setup only sets up the agents you pick, and doctor checks only the agents the vault is set up for [#225].
 - The default skill packs are trimmed from 64 skills to 40 for Claude Code (about 103 to 61 for Codex): skills that repeat ECX, Superpowers or the agent's own commands, and ones built for one platform or someone else's repo, are left out [#224].
 - Setup and doctor recognize what a vault already has (a vault-level danger guard and skills, existing sync, agent bridges and search servers) and leave it alone [#219].
 - The repository is called `ecx` now. Links to the old name still work [#229].
+
+### Tests and CI
+- CI installs the last release, updates it to the current code, and checks that no hook is there twice, doctor finds nothing wrong and uninstall leaves your own settings [#290] (@Yuki638).
 
 ## 2.0.0 (2026-12-20)
 
@@ -416,3 +421,6 @@ The first tagged release. [Release notes](https://github.com/saksham10arora-dotc
 [#276]: https://github.com/saksham10arora-dotcom/ecx/pull/276
 [#277]: https://github.com/saksham10arora-dotcom/ecx/pull/277
 [#282]: https://github.com/saksham10arora-dotcom/ecx/pull/282
+[#287]: https://github.com/saksham10arora-dotcom/ecx/pull/287
+[#288]: https://github.com/saksham10arora-dotcom/ecx/pull/288
+[#290]: https://github.com/saksham10arora-dotcom/ecx/pull/290
