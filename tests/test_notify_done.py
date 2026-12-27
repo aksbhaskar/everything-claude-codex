@@ -175,6 +175,18 @@ class MainInputEncoding(unittest.TestCase):
         ])
         notify_mock.assert_called_once()
 
+    def test_a_task_with_a_lot_of_tool_output_is_announced(self):
+        started = (datetime.now(timezone.utc) - timedelta(seconds=120)).isoformat()
+        output = {"type": "user", "message": {"content": [{"type": "tool_result", "content": "x" * 500_000}]}}
+        notify_mock = self.run_main([
+            {"type": "user", "timestamp": started, "message": {"content": "hello"}},
+            *[output] * 5,                                    # more than the first step of TAILS reads
+            {"type": "assistant", "message": {"content": "done"}},
+        ])
+        notify_mock.assert_called_once()
+        self.assertIn("took 2m", notify_mock.call_args[0][1])
+        self.assertEqual(notify_mock.call_args[0][2], "done")
+
 
 if __name__ == "__main__":
     unittest.main()
