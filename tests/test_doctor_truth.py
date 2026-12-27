@@ -89,10 +89,10 @@ class DoctorTruth(unittest.TestCase):
                 if cmd[-3:] == ["remote", "get-url", "origin"]:
                     return subprocess.CompletedProcess(cmd, 0, "https://github.com/ada/notes.git", "")
                 return run(cmd, *args, **kwargs)
-            with self.subTest(answer=answer), mock.patch.object(doctor, "_checks_log", []) as log, \
-                    mock.patch.object(doctor, "results", []), mock.patch.object(doctor, "failures", []), \
-                    mock.patch.object(doctor, "which", str), mock.patch.object(doctor.ecx_packs, "find_git", lambda: "git"), \
-                    mock.patch.object(doctor, "HOME", self.home), mock.patch("builtins.print"), \
+            log = []
+            with self.subTest(answer=answer), mock.patch("builtins.print"), \
+                    mock.patch.multiple(doctor, HOME=self.home, which=str, results=[], failures=[], _checks_log=log), \
+                    mock.patch.object(doctor.ecx_packs, "find_git", lambda: "git"), \
                     mock.patch.object(doctor.subprocess, "run", fake):
                 doctor.run(self.vault)
                 self.assertEqual([c["ok"] for c in log if "repo is private" in c["name"]], [ok])
