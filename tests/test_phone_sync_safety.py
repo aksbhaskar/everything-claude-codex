@@ -143,6 +143,24 @@ export -f git
         self.sync(git, ECX_ALLOW_PUBLIC_VAULT="0", FAKE_VISIBILITY="private")
         self.assertEqual(self.pushed()["note.md"], "private thoughts\n", self.read(".vault-sync", "sync.log"))
 
+    def test_an_address_with_a_user_name_is_checked_like_any_other(self):
+        def pushes(url, visibility="private"):
+            git = f"""
+git() {{ if [ "$*" = "remote get-url --push --all origin" ]; then echo '{url}'; else command git "$@"; fi; }}
+gh() {{ [ "$4" = repos/ada/notes ] && echo "$FAKE_VISIBILITY"; }}
+export -f git gh
+"""
+            before = self.pushed()["note.md"]
+            self.write("note.md", before + "more\n")
+            self.sync(git, ECX_ALLOW_PUBLIC_VAULT="0", FAKE_VISIBILITY=visibility)
+            return self.pushed()["note.md"] != before
+        self.assertTrue(pushes("https://ada@github.com/ada/notes.git"))
+        self.assertTrue(pushes("https://ada:token@github.com/ada/notes.git"))
+        self.assertFalse(pushes("https://ada@github.com/ada/notes.git", "public"))
+        for url in ("https://example.com/x@github.com/ada/notes.git", "https://example.com#@github.com/ada/notes.git",
+                    "https://example.com?@github.com/ada/notes.git", "https://ada@github.com.example.com/ada/notes.git"):
+            self.assertFalse(pushes(url), url)
+
     def test_memory_reaches_the_phone_without_rsync(self):
         # Git Bash on Windows has no rsync
         self.write(".remember/2026-12-25.md", "day\n")

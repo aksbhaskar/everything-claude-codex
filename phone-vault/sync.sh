@@ -31,6 +31,8 @@ remote_allows_push() {
   [ "${ECX_ALLOW_PUBLIC_VAULT:-0}" = "1" ] && return 0
   local url slug visibility
   url=$(git remote get-url --push --all origin 2>/dev/null) || return 1
+  # https://ada@github.com/... is the same place. Plain characters only: "#", "?" and "/" would end the host name earlier.
+  [[ "$url" =~ ^https://[A-Za-z0-9._%:-]+@(github\.com/.*)$ ]] && url="https://${BASH_REMATCH[1]}"
   case "$url" in
     *$'\n'*) return 1 ;;
     https://github.com/*) slug=${url#https://github.com/} ;;
