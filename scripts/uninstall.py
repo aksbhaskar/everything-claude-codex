@@ -16,6 +16,7 @@
   - the vault and name install.py keeps in ~/.agent-sync/config.json (your agent mail stays)
   - ~/.ecx once nothing is left in it
   - the skill links that point into this repo (skills you added yourself stay)
+  - the ~/.local/bin/ecx link to this repo's bin/ecx
   - the curated skill packs (--with-packs): their links into ~/.ecx/packs, the checkouts there
     and ~/.ecx/packs.json
 
@@ -551,6 +552,16 @@ def remove_skill_links():
         say("-", f"{len(ecx_links)} skill links {'would be ' if DRY else ''}removed from {short(target)}")
 
 
+def remove_command():
+    """~/.local/bin/ecx, if it is the link to this checkout's bin/ecx that install.py made."""
+    link = os.path.join(HOME, ".local", "bin", "ecx")
+    if not os.path.islink(link) or os.path.realpath(link) != os.path.realpath(os.path.join(ECX, "bin", "ecx")):
+        return
+    if not DRY:
+        os.unlink(link)
+    say("-", f"{'would remove' if DRY else 'removed'} the link {short(link)}")
+
+
 PERSONAL_OS = "ecx-personal-os"
 
 
@@ -677,6 +688,7 @@ def main():
     # 3. Skill links that point into this repo
     print("Skills")
     remove_skill_links()
+    remove_command()
     ecx_packs.remove_all(HOME, DRY, say)
     remove_ecx_dir()
     if last and os.path.realpath(last) != vault and any(

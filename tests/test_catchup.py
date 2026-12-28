@@ -13,6 +13,7 @@ import time
 import unittest
 import warnings
 from contextlib import redirect_stdout
+from unittest import mock
 
 CATCHUP = os.path.join(os.path.dirname(__file__), "..", "plugin", "skills", "catchup", "catchup.py")
 
@@ -31,6 +32,10 @@ def write_session(path, text, mtime):
 
 class CatchupTest(unittest.TestCase):
     def setUp(self):
+        env = mock.patch.dict(os.environ)
+        env.start()
+        self.addCleanup(env.stop)
+        os.environ.pop("CLAUDE_CONFIG_DIR", None)
         self.tmp = tempfile.mkdtemp()
         self.proj = os.path.join(self.tmp, "proj-vault")
         now = time.time()
@@ -112,6 +117,17 @@ class CatchupTest(unittest.TestCase):
         write_session(os.path.join(folder, "older.jsonl"), "found the long one", time.time() - 60)
         self.assertEqual(catchup.project_glob(vault, home), os.path.join(home, ".claude", "projects", name[:200] + "*"))
         shutil.rmtree(home, ignore_errors=True)
+
+    def test_claude_config_dir_is_used_when_set(self):
+        config_dir = os.path.join(self.tmp, "custom-claude")
+        vault = os.path.join(self.tmp, "vault")
+        name = re.sub(r"[^A-Za-z0-9]", "-", os.path.realpath(vault))
+        folder = os.path.join(config_dir, "projects", name)
+        write_session(os.path.join(folder, "older.jsonl"), "found via config dir", time.time() - 60)
+        write_session(os.path.join(folder, "current.jsonl"), "current chat", time.time())
+        os.environ["CLAUDE_CONFIG_DIR"] = config_dir
+        catchup.PROJECT_GLOB = catchup.project_glob(vault, self.tmp)
+        self.assertIn("found via config dir", self.run_main())
 
     def test_a_transcript_with_invalid_utf8_is_still_read(self):
         path = os.path.join(self.proj, "older-a.jsonl")

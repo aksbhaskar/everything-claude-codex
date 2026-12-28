@@ -7,6 +7,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
+
+from scripts import doctor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PARTS = ("VERSION", "agent-sync", "guard", "hooks", "memory", "phone-vault", "plugin", "scripts", "statusline", "templates")
@@ -76,6 +79,23 @@ class DoctorTruth(unittest.TestCase):
         self.edit(lambda cfg: cfg["hooks"].__delitem__("Stop"), ".codex", "hooks.json")
         self.assertEqual(set(self.failed()), {"global: usage_tracker.py", "global: notify_done.py",
                                               "global: tests_before_done.py", "Codex: tests before done"})
+
+    def test_a_repo_doctor_cannot_look_up_is_not_called_public(self):
+        run = subprocess.run
+        for answer, ok in (("true", True), ("false", False), ("", None)):   # "": signed out, offline, not on GitHub
+            def fake(cmd, *args, **kwargs):
+                if cmd[1:3] == ["repo", "view"]:
+                    return subprocess.CompletedProcess(cmd, 0 if answer else 1, answer, "")
+                if cmd[-3:] == ["remote", "get-url", "origin"]:
+                    return subprocess.CompletedProcess(cmd, 0, "https://github.com/ada/notes.git", "")
+                return run(cmd, *args, **kwargs)
+            log = []
+            with self.subTest(answer=answer), mock.patch("builtins.print"), \
+                    mock.patch.multiple(doctor, HOME=self.home, which=str, results=[], failures=[], _checks_log=log), \
+                    mock.patch.object(doctor.ecx_packs, "find_git", lambda: "git"), \
+                    mock.patch.object(doctor.subprocess, "run", fake):
+                doctor.run(self.vault)
+                self.assertEqual([c["ok"] for c in log if "repo is private" in c["name"]], [ok])
 
     def test_a_hook_whose_script_is_gone_fails(self):
         self.ecx = os.path.join(self.home, "ecx")

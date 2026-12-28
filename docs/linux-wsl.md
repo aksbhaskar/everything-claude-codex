@@ -15,6 +15,18 @@ sudo apt update
 sudo apt install -y git python3
 ```
 
+On Fedora:
+
+```bash
+sudo dnf install -y git python3
+```
+
+On Arch:
+
+```bash
+sudo pacman -Syu --needed git python
+```
+
 Check the versions before installing:
 
 ```bash
@@ -38,17 +50,31 @@ The installer writes configuration and skill links under the Linux user's home d
 
 ## Cron on Linux and WSL
 
-Install cron before you schedule anything with it:
+On Ubuntu or Debian, install and start cron before you schedule anything with it.
 
 ```bash
 sudo apt install -y cron
 sudo service cron start
 ```
 
-On a Linux machine with systemd enabled, you can enable the service at boot instead:
+On Ubuntu or Debian with systemd enabled, you can enable the service at boot instead:
 
 ```bash
 sudo systemctl enable --now cron
+```
+
+On Fedora, the package is `cronie` and the service is called `crond`:
+
+```bash
+sudo dnf install -y cronie
+sudo systemctl enable --now crond
+```
+
+On Arch, the package is also `cronie`, and the service keeps that name:
+
+```bash
+sudo pacman -S --needed cronie
+sudo systemctl enable --now cronie
 ```
 
 In WSL, the cron service may not be started automatically when the distribution opens. When systemd is not enabled, start it in the distribution with `sudo service cron start` before relying on scheduled jobs. Cron only runs while the WSL distribution is running; it cannot run jobs while WSL is shut down or the Windows machine is asleep.
@@ -60,7 +86,15 @@ The completion notification hook (`hooks/notify_done.py`) uses:
 - macOS: `osascript`
 - Linux: `notify-send` when the command is installed
 
-On Ubuntu, install the command with `sudo apt install -y libnotify-bin`. A working desktop notification service is also required. In WSL, desktop notifications depend on a working WSLg/GUI notification session; without one, the hook exits quietly and the rest of ECX continues to work.
+Phone sync (`phone-vault/sync.sh`) shows its two notifications, a conflict and a push destination it could not confirm is private, the same way.
+
+Install `notify-send` for your distribution.
+
+- Ubuntu or Debian: `sudo apt install -y libnotify-bin`
+- Fedora: `sudo dnf install -y libnotify`
+- Arch: `sudo pacman -S --needed libnotify`
+
+A working desktop notification service is also required. In WSL, notifications depend on a working WSLg/GUI notification session. Without one, the hook exits quietly and the rest of ECX continues to work.
 
 The agent-mail watchdog runs as a systemd user service on Linux: `python3 agent-sync/sync.py watchdog on` writes `~/.config/systemd/user/ecx-wake.service` and starts it with `systemctl --user`. Run it again after an update to restart it on the new version. It needs a running systemd user session (most desktops have one; WSL needs `systemd=true` in `/etc/wsl.conf`). Without systemd, run one pass from cron instead:
 

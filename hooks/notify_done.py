@@ -13,7 +13,7 @@ import sys
 from datetime import datetime, timezone
 
 MIN_SECONDS = 45
-TAIL = 2_000_000
+TAILS = (2_000_000, 16_000_000, 64_000_000)   # read more only when the question isn't in the end of the chat
 
 # Windows toast. The text arrives in environment variables and is read here as
 # data, never pasted into the script, so quotes, $ and backticks are harmless.
@@ -58,8 +58,8 @@ def in_quiet_hours(value, now):
     return now.hour >= start or now.hour < end  # wraps past midnight
 
 
-def tail_entries(path):
-    start = max(0, os.path.getsize(path) - TAIL)
+def tail_entries(path, size=TAILS[0]):
+    start = max(0, os.path.getsize(path) - size)
     with open(path, "rb") as f:
         f.seek(start)
         lines = f.read().splitlines()
@@ -82,9 +82,8 @@ def text_of(content):
     return ""
 
 
-def main():
-    hook = json.loads(sys.stdin.buffer.read().decode("utf-8", "replace"))   # UTF-8; Windows reads a pipe as cp1252
-    entries = tail_entries(hook["transcript_path"])
+def last_turn(entries):
+    """When the newest message from the person was sent (None if it isn't in entries), and the reply to it."""
     started, reply = None, ""
     for e in entries:
         if e.get("isSidechain") or e.get("isMeta"):
@@ -104,6 +103,16 @@ def main():
                 started, reply = e.get("timestamp"), ""
         elif e.get("type") == "assistant":
             reply = text_of(content) or reply
+    return started, reply
+
+
+def main():
+    hook = json.loads(sys.stdin.buffer.read().decode("utf-8", "replace"))   # UTF-8; Windows reads a pipe as cp1252
+    path = hook["transcript_path"]
+    for size in TAILS:
+        started, reply = last_turn(tail_entries(path, size))
+        if started or size >= os.path.getsize(path):
+            break
     if not started:
         return
     t0 = datetime.fromisoformat(started.replace("Z", "+00:00"))

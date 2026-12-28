@@ -115,6 +115,24 @@ def unlink_dir(link):
         os.unlink(link)
 
 
+def link_command():
+    """~/.local/bin/ecx -> bin/ecx, when that folder is on PATH, so `ecx doctor` works. True when the link is there."""
+    bindir = os.path.join(HOME, ".local", "bin")
+    path = [os.path.realpath(p) for p in os.environ.get("PATH", "").split(os.pathsep) if p]
+    if os.name == "nt" or not os.path.isdir(bindir) or os.path.realpath(bindir) not in path:
+        return False
+    src, dst = os.path.join(ECX, "bin", "ecx"), os.path.join(bindir, "ecx")
+    if os.path.islink(dst) and os.path.realpath(dst) == os.path.realpath(src):
+        return True
+    if os.path.lexists(dst):
+        say("i", "~/.local/bin/ecx already exists, left as is")
+        return False
+    if not DRY:
+        os.symlink(src, dst)
+    say("+", f"{'would link' if DRY else 'linked'} ~/.local/bin/ecx, so `ecx doctor` works from any folder")
+    return not DRY
+
+
 def memory_dir(vault):
     return os.path.join(HOME, ".claude", "projects", re.sub(r"[^A-Za-z0-9]", "-", os.path.realpath(vault)), "memory")
 
@@ -793,6 +811,7 @@ def main():
                 link_dir(os.path.join(src_dir, name), dst)
             added += 1
         say("+", f"{added} skills {'would be ' if DRY else ''}linked into {target.replace(HOME, '~')}")
+    on_path = link_command()
 
     # 2b. Curated skill packs: fetched at their pinned commit, linked, never run
     if packs:
@@ -1010,8 +1029,9 @@ def main():
         start = f"Open Codex in {vault} and ask it to use the boot skill"
     else:
         start = f"Open your agent in {vault} and ask it to read AGENTS.md"
+    doctor = "ecx doctor" if on_path else ecx_inventory.pasteable(PYTHON, ECX + '/scripts/doctor.py', '--vault', vault)
     print(f"\nDone. {start}\n"
-          f"Check everything any time: {ecx_inventory.pasteable(PYTHON, ECX + '/scripts/doctor.py', '--vault', vault)}\n")
+          f"Check everything any time: {doctor}\n")
 
 
 if __name__ == "__main__":

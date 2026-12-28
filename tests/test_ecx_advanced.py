@@ -109,6 +109,45 @@ class Helpers(unittest.TestCase):
                         self.assertEqual(ecx_advanced.start_index(home, vault, False), expected, (graph, ready))
                 self.assertEqual(popen.call_count, 1)
 
+    def test_images_are_retried_only_when_enabled_and_not_indexed(self):
+        shared = ecx_advanced.shared
+        with tempfile.TemporaryDirectory() as home:
+            vault = os.path.join(home, "notes")
+            os.makedirs(vault)
+            stamp = ecx_advanced.stamp_path(home, vault)
+            with mock.patch.object(ecx_advanced, "venv_python", return_value=sys.executable), \
+                    mock.patch.object(subprocess, "Popen") as popen:
+                popen.return_value.poll.return_value = 0
+                for images in (False, True):
+                    fp = shared.fingerprint(vault, images)
+                    for indexed in (True, False, None):
+                        with self.subTest(images=images, indexed=indexed):
+                            data = {"fingerprint": fp, "graph": True}
+                            if indexed is not None:
+                                data["images"] = indexed
+                            shared.save_json(stamp, data)
+                            expected = "started" if images and not indexed else "unchanged"
+                            self.assertEqual(ecx_advanced.start_index(home, vault, images), expected)
+                self.assertEqual(popen.call_count, 2)
+
+    def test_run_index_records_whether_image_ingestion_succeeded(self):
+        shared = ecx_advanced.shared
+        with tempfile.TemporaryDirectory() as home:
+            vault = os.path.join(home, "notes")
+            os.makedirs(vault)
+            fp = shared.fingerprint(vault, images=True)
+            for code in (1, 0):
+                def ingest(cmd, code=code, **kwargs):
+                    return code if os.path.basename(cmd[1]) == "multimodal_ingest.py" else 0
+
+                with self.subTest(code=code), mock.patch.object(shared, "load_settings"), \
+                        mock.patch.object(shared, "ollama_models", return_value=[]), \
+                        mock.patch.object(subprocess, "call", side_effect=ingest):
+                    self.assertEqual(ecx_advanced.run_index(home, vault, True, fp), 0)
+                    stamp = shared.load_json(ecx_advanced.stamp_path(home, vault))
+                    self.assertIs(stamp["images"], code == 0)
+                    self.assertIs(stamp["graph"], True)
+
     def test_a_table_of_your_own_is_never_removed(self):
         own = '[mcp_servers.ecx-vault-search]\ncommand = "/mine"\n'
         self.assertIs(ecx_advanced.codex_has(own), True)

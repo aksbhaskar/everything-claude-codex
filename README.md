@@ -152,6 +152,8 @@ Then check it and start:
 ~/ecx/bin/ecx --version
 ```
 
+On macOS and Linux, if the installer linked `ecx` into `~/.local/bin` on your `PATH`, you can also run `ecx doctor` and `ecx --version` from any folder.
+
 Open Claude Code in your vault and type `/ecx:boot`. To see two agents share a fact end to end, follow [your first handoff](docs/first-handoff.md). Something off? [Troubleshooting](docs/troubleshooting.md).
 
 **Coming from an older ECX?** Pull and run `./install.sh` again. Every install removes what ECX no longer ships (the old vault search servers and their nightly jobs, the AI-tell guard, inbox nudge, session archive and read auto-allow hooks, and skill links to skills that moved out) and prints each removal. `ecx duo` moved to the desktop app. `--with-search` now sets up qmd search (see Memory levels above); `--with-cron` and `--with-personal-os` are ignored with a note.
@@ -378,14 +380,17 @@ Everyone whose code is in ECX:
 <a href="https://github.com/jay23606"><img src="https://avatars.githubusercontent.com/u/4602056?v=4&amp;s=80" width="40" height="40" alt="jay23606" title="jay23606" /></a>
 <a href="https://github.com/Aaqibhafeezkhan"><img src="https://avatars.githubusercontent.com/u/292322256?v=4&amp;s=80" width="40" height="40" alt="Aaqibhafeezkhan" title="Aaqibhafeezkhan" /></a>
 <a href="https://github.com/Devesh-Yadav10"><img src="https://avatars.githubusercontent.com/u/160987201?v=4&amp;s=80" width="40" height="40" alt="Devesh-Yadav10" title="Devesh-Yadav10" /></a>
-<a href="https://github.com/kartikbhai23"><img src="https://avatars.githubusercontent.com/u/178131891?v=4&amp;s=80" width="40" height="40" alt="kartikbhai23" title="kartikbhai23" /></a>
-<a href="https://github.com/Suraj-codes1410"><img src="https://avatars.githubusercontent.com/u/196093439?v=4&amp;s=80" width="40" height="40" alt="Suraj-codes1410" title="Suraj-codes1410" /></a>
 <a href="https://github.com/harshi27-droid"><img src="https://avatars.githubusercontent.com/u/177484046?v=4&amp;s=80" width="40" height="40" alt="harshi27-droid" title="harshi27-droid" /></a>
+<a href="https://github.com/Suraj-codes1410"><img src="https://avatars.githubusercontent.com/u/196093439?v=4&amp;s=80" width="40" height="40" alt="Suraj-codes1410" title="Suraj-codes1410" /></a>
+<a href="https://github.com/kartikbhai23"><img src="https://avatars.githubusercontent.com/u/178131891?v=4&amp;s=80" width="40" height="40" alt="kartikbhai23" title="kartikbhai23" /></a>
 <a href="https://github.com/Furox-Art"><img src="https://avatars.githubusercontent.com/u/177975472?v=4&amp;s=80" width="40" height="40" alt="Furox-Art" title="Furox-Art" /></a>
 <a href="https://github.com/Satyanshgaur"><img src="https://avatars.githubusercontent.com/u/166907211?v=4&amp;s=80" width="40" height="40" alt="Satyanshgaur" title="Satyanshgaur" /></a>
-<a href="https://github.com/ShashankS1011"><img src="https://avatars.githubusercontent.com/u/90891533?v=4&amp;s=80" width="40" height="40" alt="ShashankS1011" title="ShashankS1011" /></a>
-<a href="https://github.com/Vineetpandey0"><img src="https://avatars.githubusercontent.com/u/184404216?v=4&amp;s=80" width="40" height="40" alt="Vineetpandey0" title="Vineetpandey0" /></a>
 <a href="https://github.com/Yuki638"><img src="https://avatars.githubusercontent.com/u/146157782?v=4&amp;s=80" width="40" height="40" alt="Yuki638" title="Yuki638" /></a>
+<a href="https://github.com/Mugunth007"><img src="https://avatars.githubusercontent.com/u/81457130?v=4&amp;s=80" width="40" height="40" alt="Mugunth007" title="Mugunth007" /></a>
+<a href="https://github.com/RealAkhlys"><img src="https://avatars.githubusercontent.com/u/129073050?v=4&amp;s=80" width="40" height="40" alt="RealAkhlys" title="RealAkhlys" /></a>
+<a href="https://github.com/ShashankS1011"><img src="https://avatars.githubusercontent.com/u/90891533?v=4&amp;s=80" width="40" height="40" alt="ShashankS1011" title="ShashankS1011" /></a>
+<a href="https://github.com/5UM-4N"><img src="https://avatars.githubusercontent.com/u/296487808?v=4&amp;s=80" width="40" height="40" alt="5UM-4N" title="5UM-4N" /></a>
+<a href="https://github.com/Vineetpandey0"><img src="https://avatars.githubusercontent.com/u/184404216?v=4&amp;s=80" width="40" height="40" alt="Vineetpandey0" title="Vineetpandey0" /></a>
 <a href="https://github.com/hunkyukang"><img src="https://avatars.githubusercontent.com/u/53483069?v=4&amp;s=80" width="40" height="40" alt="hunkyukang" title="hunkyukang" /></a>
 <a href="https://github.com/AyhamJo7"><img src="https://avatars.githubusercontent.com/u/140757050?v=4&amp;s=80" width="40" height="40" alt="AyhamJo7" title="AyhamJo7" /></a>
 <a href="https://github.com/lb1192176991-lab"><img src="https://avatars.githubusercontent.com/u/244153020?v=4&amp;s=80" width="40" height="40" alt="lb1192176991-lab" title="lb1192176991-lab" /></a>
@@ -393,8 +398,6 @@ Everyone whose code is in ECX:
 <a href="https://github.com/TuanChill"><img src="https://avatars.githubusercontent.com/u/93763718?v=4&amp;s=80" width="40" height="40" alt="TuanChill" title="TuanChill" /></a>
 <a href="https://github.com/zza369111"><img src="https://avatars.githubusercontent.com/u/225616649?v=4&amp;s=80" width="40" height="40" alt="zza369111" title="zza369111" /></a>
 <a href="https://github.com/952800710"><img src="https://avatars.githubusercontent.com/u/48191989?v=4&amp;s=80" width="40" height="40" alt="952800710" title="952800710" /></a>
-<a href="https://github.com/RealAkhlys"><img src="https://avatars.githubusercontent.com/u/129073050?v=4&amp;s=80" width="40" height="40" alt="RealAkhlys" title="RealAkhlys" /></a>
-<a href="https://github.com/Mugunth007"><img src="https://avatars.githubusercontent.com/u/81457130?v=4&amp;s=80" width="40" height="40" alt="Mugunth007" title="Mugunth007" /></a>
 <a href="https://github.com/mohamednabel91"><img src="https://avatars.githubusercontent.com/u/197044676?v=4&amp;s=80" width="40" height="40" alt="mohamednabel91" title="mohamednabel91" /></a>
 <a href="https://github.com/Moaz-Khur"><img src="https://avatars.githubusercontent.com/u/368934845?v=4&amp;s=80" width="40" height="40" alt="Moaz-Khur" title="Moaz-Khur" /></a>
 <a href="https://github.com/KiranSinha872"><img src="https://avatars.githubusercontent.com/u/231606215?v=4&amp;s=80" width="40" height="40" alt="KiranSinha872" title="KiranSinha872" /></a>
@@ -404,8 +407,9 @@ Everyone whose code is in ECX:
 <a href="https://github.com/Divyanshgupta2580"><img src="https://avatars.githubusercontent.com/u/223312605?v=4&amp;s=80" width="40" height="40" alt="Divyanshgupta2580" title="Divyanshgupta2580" /></a>
 <a href="https://github.com/gardemia-desing"><img src="https://avatars.githubusercontent.com/u/73251899?v=4&amp;s=80" width="40" height="40" alt="gardemia-desing" title="gardemia-desing" /></a>
 <a href="https://github.com/ayushdwivedi-stack"><img src="https://avatars.githubusercontent.com/u/230009748?v=4&amp;s=80" width="40" height="40" alt="ayushdwivedi-stack" title="ayushdwivedi-stack" /></a>
-<a href="https://github.com/5UM-4N"><img src="https://avatars.githubusercontent.com/u/296487808?v=4&amp;s=80" width="40" height="40" alt="5UM-4N" title="5UM-4N" /></a>
 <a href="https://github.com/ashwaniYadav1037"><img src="https://avatars.githubusercontent.com/u/144036363?v=4&amp;s=80" width="40" height="40" alt="ashwaniYadav1037" title="ashwaniYadav1037" /></a>
+<a href="https://github.com/Arxiel"><img src="https://avatars.githubusercontent.com/u/115674751?v=4&amp;s=80" width="40" height="40" alt="Arxiel" title="Arxiel" /></a>
+<a href="https://github.com/Ansh-vishwakarma26"><img src="https://avatars.githubusercontent.com/u/259918716?v=4&amp;s=80" width="40" height="40" alt="Ansh-vishwakarma26" title="Ansh-vishwakarma26" /></a>
 <a href="https://github.com/Anshieee"><img src="https://avatars.githubusercontent.com/u/51117244?v=4&amp;s=80" width="40" height="40" alt="Anshieee" title="Anshieee" /></a>
 </p>
 <!-- wall:contributors:end -->
@@ -414,6 +418,21 @@ Everyone who starred it, thank you:
 
 <!-- wall:stars:start -->
 <p>
+<a href="https://github.com/direncdevrim"><img src="https://avatars.githubusercontent.com/u/137664259?v=4&amp;s=80" width="40" height="40" alt="direncdevrim" title="direncdevrim" /></a>
+<a href="https://github.com/Aymendjmax"><img src="https://avatars.githubusercontent.com/u/202082080?v=4&amp;s=80" width="40" height="40" alt="Aymendjmax" title="Aymendjmax" /></a>
+<a href="https://github.com/CodeJay10"><img src="https://avatars.githubusercontent.com/u/115522187?v=4&amp;s=80" width="40" height="40" alt="CodeJay10" title="CodeJay10" /></a>
+<a href="https://github.com/Anusara14"><img src="https://avatars.githubusercontent.com/u/64195263?v=4&amp;s=80" width="40" height="40" alt="Anusara14" title="Anusara14" /></a>
+<a href="https://github.com/EdAn-EdAn"><img src="https://avatars.githubusercontent.com/u/213277397?v=4&amp;s=80" width="40" height="40" alt="EdAn-EdAn" title="EdAn-EdAn" /></a>
+<a href="https://github.com/monoyuh"><img src="https://avatars.githubusercontent.com/u/260057559?v=4&amp;s=80" width="40" height="40" alt="monoyuh" title="monoyuh" /></a>
+<a href="https://github.com/dhavlthakkar1991-ux"><img src="https://avatars.githubusercontent.com/u/282329927?v=4&amp;s=80" width="40" height="40" alt="dhavlthakkar1991-ux" title="dhavlthakkar1991-ux" /></a>
+<a href="https://github.com/ayush19gupta19-blip"><img src="https://avatars.githubusercontent.com/u/312001438?v=4&amp;s=80" width="40" height="40" alt="ayush19gupta19-blip" title="ayush19gupta19-blip" /></a>
+<a href="https://github.com/ZEROBRENE"><img src="https://avatars.githubusercontent.com/u/234146939?v=4&amp;s=80" width="40" height="40" alt="ZEROBRENE" title="ZEROBRENE" /></a>
+<a href="https://github.com/tomchapin"><img src="https://avatars.githubusercontent.com/u/55727?v=4&amp;s=80" width="40" height="40" alt="tomchapin" title="tomchapin" /></a>
+<a href="https://github.com/astronautfa"><img src="https://avatars.githubusercontent.com/u/145324740?v=4&amp;s=80" width="40" height="40" alt="astronautfa" title="astronautfa" /></a>
+<a href="https://github.com/cyburke"><img src="https://avatars.githubusercontent.com/u/390106?v=4&amp;s=80" width="40" height="40" alt="cyburke" title="cyburke" /></a>
+<a href="https://github.com/mw2mw3dirtshowdown-del"><img src="https://avatars.githubusercontent.com/u/256386949?v=4&amp;s=80" width="40" height="40" alt="mw2mw3dirtshowdown-del" title="mw2mw3dirtshowdown-del" /></a>
+<a href="https://github.com/Piyush-Prasad-PP"><img src="https://avatars.githubusercontent.com/u/91525106?v=4&amp;s=80" width="40" height="40" alt="Piyush-Prasad-PP" title="Piyush-Prasad-PP" /></a>
+<a href="https://github.com/web3wizzz"><img src="https://avatars.githubusercontent.com/u/236838012?v=4&amp;s=80" width="40" height="40" alt="web3wizzz" title="web3wizzz" /></a>
 <a href="https://github.com/medamayaki"><img src="https://avatars.githubusercontent.com/u/20861371?v=4&amp;s=80" width="40" height="40" alt="medamayaki" title="medamayaki" /></a>
 <a href="https://github.com/9i787tza"><img src="https://avatars.githubusercontent.com/u/373802771?v=4&amp;s=80" width="40" height="40" alt="9i787tza" title="9i787tza" /></a>
 <a href="https://github.com/kkamali04"><img src="https://avatars.githubusercontent.com/u/74396536?v=4&amp;s=80" width="40" height="40" alt="kkamali04" title="kkamali04" /></a>
@@ -450,7 +469,6 @@ Everyone who starred it, thank you:
 <a href="https://github.com/Malick-Tammal"><img src="https://avatars.githubusercontent.com/u/63257939?v=4&amp;s=80" width="40" height="40" alt="Malick-Tammal" title="Malick-Tammal" /></a>
 <a href="https://github.com/haykmv066-spec"><img src="https://avatars.githubusercontent.com/u/363890553?v=4&amp;s=80" width="40" height="40" alt="haykmv066-spec" title="haykmv066-spec" /></a>
 <a href="https://github.com/bwcummings1"><img src="https://avatars.githubusercontent.com/u/81990728?v=4&amp;s=80" width="40" height="40" alt="bwcummings1" title="bwcummings1" /></a>
-<a href="https://github.com/ZEROBRENE"><img src="https://avatars.githubusercontent.com/u/234146939?v=4&amp;s=80" width="40" height="40" alt="ZEROBRENE" title="ZEROBRENE" /></a>
 <a href="https://github.com/Narla7"><img src="https://avatars.githubusercontent.com/u/271024610?v=4&amp;s=80" width="40" height="40" alt="Narla7" title="Narla7" /></a>
 <a href="https://github.com/eng-08c89c267"><img src="https://avatars.githubusercontent.com/u/370500391?v=4&amp;s=80" width="40" height="40" alt="eng-08c89c267" title="eng-08c89c267" /></a>
 <a href="https://github.com/ausafulislam"><img src="https://avatars.githubusercontent.com/u/165744535?v=4&amp;s=80" width="40" height="40" alt="ausafulislam" title="ausafulislam" /></a>

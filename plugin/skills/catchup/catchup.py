@@ -22,11 +22,13 @@ import sys, os, re, json, glob, time
 
 
 def project_glob(vault, home):
-    """Claude Code keeps each folder's chats in ~/.claude/projects/<path, every other character a dash>.
+    """Claude Code keeps each folder's chats in ~/.claude/projects/<path, every other character a dash>,
+    or in $CLAUDE_CONFIG_DIR/projects when that variable is set.
     Names over 200 characters are cut there and get a hash suffix, so match on the first 200. The *
     also matches folders opened inside the vault (e.g. vault/site)."""
     name = re.sub(r"[^A-Za-z0-9]", "-", os.path.realpath(vault))
-    return os.path.join(home, ".claude", "projects", name[:200] + "*")
+    config_dir = os.environ.get("CLAUDE_CONFIG_DIR") or os.path.join(home, ".claude")
+    return os.path.join(config_dir, "projects", name[:200] + "*")
 
 
 PROJECT_GLOB = project_glob(os.path.expanduser(os.environ.get("ECX_VAULT", "~/vault")), os.path.expanduser("~"))

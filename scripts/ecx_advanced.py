@@ -192,8 +192,8 @@ def graph_possible(vault):
 
 
 def start_index(home, vault, images, force=False):
-    """Start an index run in the background unless nothing changed or one is already running. A graph
-    that an earlier run could not build is tried again as soon as Ollama is ready.
+    """Start a background run for changed files or incomplete indexes unless one is running.
+    Retry missing images when enabled and a missing graph as soon as Ollama is ready.
     Returns "started", "unchanged", "running" or "no-venv"."""
     py = venv_python(home)
     if not os.path.isfile(py):
@@ -202,7 +202,9 @@ def start_index(home, vault, images, force=False):
         return "running"
     fp = shared.fingerprint(vault, images)
     stamp = shared.load_json(stamp_path(home, vault))
-    if not force and stamp.get("fingerprint") == fp and (stamp.get("graph") or not graph_possible(vault)):
+    if (not force and stamp.get("fingerprint") == fp
+            and (not images or stamp.get("images"))
+            and (stamp.get("graph") or not graph_possible(vault))):
         return "unchanged"
     os.makedirs(index_dir(home, vault), exist_ok=True)
     log = index_log(home)
@@ -227,8 +229,8 @@ def start_index(home, vault, images, force=False):
 
 def run_index(home, vault, images, fingerprint, force=False):
     """The background run itself, inside the venv: semantic index, then the graph (when Ollama
-    answers), then images. The stamp is written when the semantic index succeeded, so the next
-    session start is a no-op until a note changes. It also says whether the graph was built."""
+    answers), then images. When semantic indexing succeeds, the stamp records which optional
+    steps succeeded so the next session can retry incomplete ones."""
     shared.load_settings(vault)
     env = {**os.environ, "ECX_VAULT": vault}
     extra = ["--force"] if force else []
@@ -241,7 +243,7 @@ def run_index(home, vault, images, fingerprint, force=False):
             print(f"Knowledge graph skipped: Ollama is not reachable at {shared.OLLAMA_HOST}", flush=True)
         if images:
             steps.append(("multimodal_ingest.py", False))
-        ok, graph = True, False
+        ok, graph, images_indexed = True, False, False
         for script, required in steps:
             code = subprocess.call([sys.executable, os.path.join(ADV, script)] + extra, env=env)
             if code != 0:
@@ -249,8 +251,11 @@ def run_index(home, vault, images, fingerprint, force=False):
                 ok = ok and not required
             elif script == "lightrag_ingest.py":
                 graph = True
+            elif script == "multimodal_ingest.py":
+                images_indexed = True
         if ok:
             shared.save_json(stamp_path(home, vault), {"fingerprint": fingerprint, "graph": graph,
+                                                       "images": images_indexed,
                                                        "at": datetime.datetime.now().isoformat(timespec="seconds")})
         return 0 if ok else 1
     finally:
