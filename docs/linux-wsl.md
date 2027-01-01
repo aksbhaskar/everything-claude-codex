@@ -34,6 +34,12 @@ python3 --version
 git --version
 ```
 
+To see everything else ECX can use (npm for search, `python3-venv` for advanced search, `gh` for phone sync, `notify-send`, cron), run preflight from the ECX folder after cloning it. It changes nothing and ends with one install command for your distribution:
+
+```bash
+~/ecx/bin/ecx doctor --preflight
+```
+
 ## Install
 
 In a Linux terminal (including your WSL distribution), clone ECX and run the installer:
@@ -96,7 +102,7 @@ Install `notify-send` for your distribution.
 
 A working desktop notification service is also required. In WSL, notifications depend on a working WSLg/GUI notification session. Without one, the hook exits quietly and the rest of ECX continues to work.
 
-The agent-mail watchdog runs as a systemd user service on Linux: `python3 agent-sync/sync.py watchdog on` writes `~/.config/systemd/user/ecx-wake.service` and starts it with `systemctl --user`. Run it again after an update to restart it on the new version. It needs a running systemd user session (most desktops have one; WSL needs `systemd=true` in `/etc/wsl.conf`). Without systemd, run one pass from cron instead:
+The agent-mail watchdog runs as a systemd user service on Linux: `python3 agent-sync/sync.py watchdog on` writes `~/.config/systemd/user/ecx-wake.service` and starts it with `systemctl --user`. Run it again after an update to restart it on the new version. It needs a running systemd user session (most desktops have one; WSL needs `systemd=true` in `/etc/wsl.conf`). systemd stops it when you log out, even if your agents keep running in tmux or over SSH; `loginctl enable-linger` keeps it running and starts it at boot. `ecx doctor` checks both. Without systemd, run one pass from cron instead:
 
 ```cron
 * * * * * /usr/bin/python3 "$HOME/ecx/agent-sync/sync.py" watchdog check >> "$HOME/.agent-sync/wake.log" 2>&1

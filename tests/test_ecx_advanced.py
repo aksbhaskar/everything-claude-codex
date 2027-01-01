@@ -604,6 +604,22 @@ class AdvancedInstall(unittest.TestCase):
         self.run_py(UNINSTALL)
         self.assertTrue(os.path.exists(os.path.join(self.venv, "bin", "python")))
 
+    def test_an_existing_venv_without_pip_is_kept_and_explained(self):
+        os.makedirs(os.path.join(self.venv, "bin"))
+        python = os.path.join(self.venv, "bin", "python")
+        os.symlink(os.path.join(self.fake.bin, "python3.12"), python)
+        self.env["FAKE_NO_PIP"] = "1"
+        dry = self.install("--with-search", "advanced", "--dry-run")
+        self.assertIn("~/.ecx/venv exists, reused", dry)
+        self.assertEqual(self.python_calls(), [])
+        out = self.install("--with-search", "advanced")
+        self.assertIn("~/.ecx/venv has no pip", out)
+        self.assertIn("Delete that folder", out)
+        self.assertNotIn("exists, reused", out)
+        self.assertFalse([c for c in self.python_calls() if c[:3] == ["-m", "pip", "install"]])
+        self.assertTrue(os.path.exists(python))
+        self.assertIn("qmd", self.read(self.mcp)["mcpServers"])   # keyword search is set up
+
     def test_uninstall_dry_run_changes_nothing(self):
         self.install("--with-search", "advanced")
         self.wait_for_index_runs()

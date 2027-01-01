@@ -83,7 +83,8 @@ def register(dry, say):
     """Make Claude Code load ECX's skills from the plugin. True when it does (or would, in a dry run)."""
     claude = claude_bin()
     if not claude:
-        say("!", "claude command not found: skills are linked into ~/.claude/skills instead (/boot, not /ecx:boot)")
+        say("!", "claude command not found: skills are linked into ~/.claude/skills instead; run the install "
+                 "again once claude is on PATH (/boot, not /ecx:boot)")
         return False
     if dry:   # a dry run runs nothing: even `claude plugin list` writes Claude's config on first use
         say("+", "would register the ECX plugin with Claude Code, or keep the one you have "
@@ -91,7 +92,8 @@ def register(dry, say):
         return True
     have = installed(claude)
     if have is None:
-        say("!", "claude could not list its plugins: skills are linked into ~/.claude/skills instead")
+        say("!", "claude could not list its plugins: skills are linked into ~/.claude/skills instead "
+                 "(/boot, not /ecx:boot)")
         return False
     market = _market(claude)
     steps = []
@@ -102,12 +104,12 @@ def register(dry, say):
             market = None
         elif not have.get(PLUGIN):   # someone else's "ecx" marketplace, without a working plugin from it
             say("!", "a different marketplace named ecx is already in Claude Code: skills are linked into "
-                     "~/.claude/skills instead")
+                     "~/.claude/skills instead (/boot, not /ecx:boot)")
             return False
     if PLUGIN in have:
         if not have[PLUGIN]:
             say("!", "the ECX plugin is turned off in Claude Code: skills are linked into ~/.claude/skills "
-                     "instead (turn it on with /plugin and re-run to use /ecx:boot)")
+                     "instead; turn it on with /plugin and re-run to get /ecx:boot back (/boot, not /ecx:boot)")
             return False
         say("=", "ECX plugin already installed: skills load as /ecx:boot, /ecx:ship, ...")
         return True
@@ -118,7 +120,8 @@ def register(dry, say):
         code, out = _run(claude, *step)
         if code:
             last = (out.strip().splitlines() or ["no output"])[-1]
-            say("!", f"claude {' '.join(step[:3])} failed ({last}): skills are linked into ~/.claude/skills instead")
+            say("!", f"claude {' '.join(step[:3])} failed ({last}): skills are linked into ~/.claude/skills instead "
+                     "(/boot, not /ecx:boot)")
             return False
     say("+", "ECX plugin registered with Claude Code: skills load as /ecx:boot, /ecx:ship, ...")
     return True

@@ -1,5 +1,7 @@
 """Hooks get the real Claude Code payload on stdin; the installer runs in a temp HOME."""
 
+import contextlib
+import io
 import json
 import os
 import re
@@ -9,7 +11,9 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 
+from scripts import install
 from tests.git_bash import BASH
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -705,6 +709,48 @@ class InstallDryRun(unittest.TestCase):
         self.assertIn("0 global hooks added", out)
 
 
+class InstallOnAWindowsDrive(unittest.TestCase):
+    VAULT = "/mnt/c/Users/ada/vault"
+
+    def warning(self, vault, distro="", release="6.8.0-generic", ecx="/home/ada/ecx"):
+        out = io.StringIO()
+        with mock.patch.dict(os.environ, {"WSL_DISTRO_NAME": distro}), mock.patch.object(install, "ECX", ecx), \
+             mock.patch.object(install.platform, "uname", return_value=mock.Mock(release=release)), \
+             contextlib.redirect_stdout(out):
+            install.warn_windows_drive(vault)
+        return out.getvalue()
+
+    @unittest.skipIf(os.name == "nt", "Windows resolves /mnt/c to a folder on the current drive")
+    def test_installer_warns_in_wsl_and_keeps_going(self):
+        home = tempfile.mkdtemp()
+        env = {**os.environ, "HOME": home, "USERPROFILE": home, "WSL_DISTRO_NAME": "Ubuntu"}
+        out = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "install.py"), "--vault", self.VAULT,
+                              "--name", "Ada", "--dry-run"],
+                             env=env, check=True, capture_output=True, text=True).stdout
+        warnings = [line for line in out.splitlines() if "on a Windows drive" in line]
+        self.assertEqual(len(warnings), 1, out)
+        self.assertIn(self.VAULT, warnings[0])
+        self.assertIn("Nothing was changed", out)
+
+    def test_no_warning_outside_wsl(self):
+        self.assertEqual(self.warning(self.VAULT), "")
+
+    def test_wsl_is_also_recognized_by_its_kernel(self):
+        self.assertIn(self.VAULT, self.warning(self.VAULT, release="5.15.167.4-microsoft-standard-WSL2"))
+
+    def test_only_windows_drives_count(self):
+        for path in ("/home/ada/vault", "/mnt/data/vault", "/mnt/wsl/vault", "/mnt", "/srv/mnt/c/vault"):
+            self.assertEqual(self.warning(path, distro="Ubuntu"), "", path)
+
+    def test_one_line_names_every_path_on_a_windows_drive(self):
+        ecx = "/mnt/d/ecx"
+        self.assertIn(ecx, self.warning("/home/ada/vault", distro="Ubuntu", ecx=ecx))
+        both = self.warning(self.VAULT, distro="Ubuntu", ecx=ecx)
+        self.assertEqual(both.count("\n"), 1, both)
+        self.assertIn(self.VAULT, both)
+        self.assertIn(ecx, both)
+
+
 class Uninstall(unittest.TestCase):
     def test_uninstall_returns_settings_to_how_they_were_and_keeps_own_skills(self):
         home = tempfile.mkdtemp()
@@ -952,6 +998,48 @@ class DoctorJson(unittest.TestCase):
         # stdout must be pure JSON, no "ECX doctor ·" header
         self.assertNotIn("ECX doctor", result.stdout)
 
+
+@unittest.skipUnless(sys.platform.startswith("linux"), "the watchdog is a systemd user service on Linux only")
+class DoctorWatchdog(unittest.TestCase):
+    """doctor checks the watchdog once `watchdog on` wrote its unit, with fake systemctl, loginctl and crontab."""
+
+    def doctor(self, active="active", linger="yes", cron="", unit=True):
+        home = tempfile.mkdtemp()
+        if unit:
+            os.makedirs(os.path.join(home, ".config", "systemd", "user"))
+            open(os.path.join(home, ".config", "systemd", "user", "ecx-wake.service"), "w").close()
+        bindir = os.path.join(home, "bin")
+        os.makedirs(bindir)
+        for name, out in (("systemctl", active), ("loginctl", linger), ("crontab", cron)):
+            with open(os.path.join(bindir, name), "w") as f:
+                f.write(f"#!/bin/sh\nprintf '%s' {shlex.quote(out)}\n")
+            os.chmod(os.path.join(bindir, name), 0o755)
+        env = {**os.environ, "HOME": home, "USERPROFILE": home, "PATH": bindir + os.pathsep + os.environ["PATH"]}
+        out = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "doctor.py"), "--vault",
+                              os.path.join(home, "vault"), "--json"], env=env, capture_output=True, text=True)
+        return {c["name"]: c for c in json.loads(out.stdout)["checks"]}
+
+    def test_no_watchdog_checks_until_it_is_turned_on(self):
+        self.assertFalse([n for n in self.doctor(unit=False) if "watchdog" in n])
+
+    def test_running_and_lingering(self):
+        checks = self.doctor()
+        self.assertTrue(checks["watchdog running (systemd: ecx-wake)"]["ok"])
+        self.assertNotIn("watchdog stops when you log out (lingering is off)", checks)
+
+    def test_stopped_and_not_lingering(self):
+        checks = self.doctor(active="failed\n", linger="no\n")
+        self.assertFalse(checks["watchdog running (systemd: ecx-wake)"]["ok"])
+        self.assertIn("watchdog on", checks["watchdog running (systemd: ecx-wake)"]["fix"])
+        self.assertIsNone(checks["watchdog stops when you log out (lingering is off)"]["ok"])
+
+    def test_without_a_systemd_user_session_cron_runs_it(self):
+        name = "watchdog runs from cron (no systemd user session)"
+        self.assertFalse(self.doctor(active="")[name]["ok"])
+        line = '* * * * * /usr/bin/python3 "$HOME/ecx/agent-sync/sync.py" watchdog check\n'
+        self.assertTrue(self.doctor(active="", cron=line)[name]["ok"])
+        self.assertFalse(self.doctor(active="", cron="#" + line + "  # " + line)[name]["ok"])   # turned off
+        self.assertTrue(self.doctor(active="", cron="  #" + line + line)[name]["ok"])
 
 
 class UpdateHot(unittest.TestCase):

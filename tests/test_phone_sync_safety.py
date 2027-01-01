@@ -31,7 +31,7 @@ class PhoneSync(unittest.TestCase):
         self.home = tempfile.mkdtemp()
         self.vault = os.path.join(self.home, "vault")
         self.remote = os.path.join(self.home, "remote.git")
-        self.env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "ECX_"))}
+        self.env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "ECX_")) and k != "CLAUDE_CONFIG_DIR"}
         self.env.update(HOME=self.home, USERPROFILE=self.home, ECX_VAULT=self.vault, ECX_ALLOW_PUBLIC_VAULT="1",
                         FAKE_VISIBILITY="private")
         self.git("config", "--global", "user.name", "t", cwd=self.home)
@@ -213,6 +213,18 @@ export -f git gh
             f.write("remembered\n")
         self.sync(ECX_VAULT=vault)
         self.assertEqual(self.pushed().get("context/memory/MEMORY.md"), "remembered\n")
+
+    def test_claudes_memory_is_found_in_claude_config_dir(self):
+        vault = os.path.realpath(self.vault)
+        name = re.sub(r"[^A-Za-z0-9]", "-", vault)
+        config = os.path.join(self.home, "claude config")
+        for root, text in ((config, "moved\n"), (os.path.join(self.home, ".claude"), "old\n")):
+            memory = os.path.join(root, "projects", name, "memory")
+            os.makedirs(memory)
+            with open(os.path.join(memory, "MEMORY.md"), "w", encoding="utf-8", newline="\n") as f:
+                f.write(text)
+        self.sync(ECX_VAULT=vault, CLAUDE_CONFIG_DIR=config)
+        self.assertEqual(self.pushed().get("context/memory/MEMORY.md"), "moved\n")
 
 
 if __name__ == "__main__":

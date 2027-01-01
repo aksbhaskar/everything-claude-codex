@@ -4,7 +4,7 @@ What changed in ECX, newest first. ECX ships from `main`; tagged releases are li
 
 ## Unreleased
 
-## 2.1.0 (2026-12-28)
+## 2.1.0 (2027-01-02)
 
 Everything merged since 2.0.0. Agent mail now wakes the other agent on Windows too, the danger guard and phone sync are stricter, and you can set ECX up with only one of Claude Code and Codex. Run `./install.sh` once after updating: it replaces the hooks that older versions installed.
 
@@ -14,10 +14,13 @@ Everything merged since 2.0.0. Agent mail now wakes the other agent on Windows t
 - Windows: the watchdog starts Codex only from `PATH`. `watchdog check` run in a project folder could start a `codex.exe` from that folder [#241].
 
 ### Added
+- `ecx doctor --preflight` lists the tools ECX uses that are missing before you install, and on Debian, Ubuntu, Fedora, Arch and their relatives prints one command that installs them [#327](https://github.com/saksham10arora-dotcom/ecx/pull/327) (@Satyanshgaur).
 - The watchdog notices when Claude or Codex is out of usage. It stops waking that agent, tells the other agent once by mail and pings you once, then tries again after 30 minutes [#220].
 - The watchdog runs on Windows, as a scheduled task that starts when you sign in. Its alerts are desktop notifications on Windows and Linux too, and it can wake Codex while the Codex app is closed [#228].
 - macOS and Linux: the installer links `ecx` into `~/.local/bin` when that folder is on your `PATH`, so `ecx doctor` works from any folder. Uninstall removes the link [#283] (@Satyanshgaur).
 - Linux: phone sync shows its two notifications with `notify-send`: a conflict, and a vault repo it could not confirm is private. They only appeared on macOS [#316] (@shreyanshverma7).
+- Linux: doctor checks that the watchdog is running, warns that systemd stops it at logout unless lingering is on, and without a systemd user session checks for its cron line [#323] (@Satyanshgaur).
+- WSL: the installer warns when the vault or the ECX folder is on a Windows drive (`/mnt/c` and so on), where file permissions and skill links may not work [#325] (@drdixit).
 
 ### Removed
 - ECX no longer installs a Gemini CLI bridge, because Google retired Gemini CLI on 18 June 2026. `--with-gemini` is ignored with a note pointing to `--with-agy`, and installing removes the Gemini CLI hook an older ECX added [#226].
@@ -64,6 +67,9 @@ Everything merged since 2.0.0. Agent mail now wakes the other agent on Windows t
 - Doctor shows an error when the last phone sync was blocked by an unfinished Git operation or a missing vault, and a warning when you were only offline [#317] (@Cr-coder0527).
 - The notification when an agent is done also comes after a task with a lot of output [#307].
 - Image search tries again in the next session when indexing the images failed. It waited until a note or an image changed [#315] (@Bhargavvvvvv).
+- Phone sync finds Claude's memory of the vault when `CLAUDE_CONFIG_DIR` is set. It only looked in `~/.claude` [#320](https://github.com/saksham10arora-dotcom/ecx/pull/320) (@Arxiel).
+- When the ECX plugin can't be used, the installer always says the skills are `/boot`, not `/ecx:boot`, and how to switch to the plugin when `claude` is missing [#329](https://github.com/saksham10arora-dotcom/ecx/pull/329) (@theeneuromancer).
+- Advanced search: when `~/.ecx/venv` is already there but has no pip, the installer says so and how to fix it, and leaves the folder alone [#331](https://github.com/saksham10arora-dotcom/ecx/pull/331) (@blazze-dev).
 
 ### Changed
 - Claude Code and Codex are no longer required. `--no-claude` and `--no-codex` leave either one out, setup only sets up the agents you pick, and doctor checks only the agents the vault is set up for [#225].
@@ -455,3 +461,5 @@ The first tagged release. [Release notes](https://github.com/saksham10arora-dotc
 [#315]: https://github.com/saksham10arora-dotcom/ecx/pull/315
 [#316]: https://github.com/saksham10arora-dotcom/ecx/pull/316
 [#317]: https://github.com/saksham10arora-dotcom/ecx/pull/317
+[#323]: https://github.com/saksham10arora-dotcom/ecx/pull/323
+[#325]: https://github.com/saksham10arora-dotcom/ecx/issues/325

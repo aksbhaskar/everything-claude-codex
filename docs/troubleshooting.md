@@ -9,6 +9,23 @@ Start with doctor. It checks every part and prints the exact fix for anything th
 
 `✓` passed, `✗` failed (the `fix:` line under it says what to do), `!` optional and not set up. The tables below list every line doctor can print, what it means and what to do. A test (`tests/test_docs.py`) fails if doctor gains a check that is not listed here.
 
+## Before you install (`--preflight`)
+
+`ecx doctor --preflight` (or `python3 scripts/doctor.py --preflight`, `python` on Windows) needs no vault and changes nothing. It lists the tools ECX uses, grouped by the part that needs them. On Debian, Ubuntu, Fedora, Arch and the distributions based on them, it ends with one command that installs everything missing.
+
+| Doctor line | Meaning | Fix |
+|---|---|---|
+| `python 3.x (3.9 or newer)`, `git`, `bash` | The base install needs them | Install them. Preflight exits with 1 when one is missing |
+| `npm, to install qmd` | Vault search (`--with-search`) installs qmd with npm | Optional: install Node.js 22 or newer with npm |
+| `Node.js too old: qmd needs 22 or newer` | npm is there, but qmd asks for Node.js 22 or newer. Debian 13's `nodejs` is 20 | Optional: install a newer Node.js from nodejs.org or with nvm |
+| `Node.js not found or not working: qmd needs 22 or newer` | npm is there, but there is no `node`, or `node --version` gave no version | Optional: install Node.js 22 or newer from nodejs.org, with nvm or your package manager |
+| `npm and Node.js 22 or newer, for qmd` | Ready for vault search | Nothing to do |
+| `python venv, for advanced search` | Advanced search makes `~/.ecx/venv`. Debian and Ubuntu leave `ensurepip` out until `python3-venv` is installed | Optional: install `python3-venv` |
+| `Python 3.10 or newer, for advanced search` | Advanced search needs Python 3.10+ | Optional: install one and point `ECX_VENV_PYTHON` at it |
+| `gh, the GitHub CLI, for phone sync` | Phone sync checks the vault repo is private with it | Optional: install `gh` (`github-cli` on Arch) |
+| `notify-send, for notifications` | Linux: the done and phone sync notifications use it | Optional: install `libnotify-bin` (Debian, Ubuntu) or `libnotify` |
+| `systemd user session, for the watchdog`, `crontab, for the watchdog (no systemd user session)`, `systemd user session or crontab, for the watchdog` | Linux: the watchdog runs as a systemd user service, or from cron without one | Optional: in WSL, `systemd=true` in `/etc/wsl.conf`, or install `cron` (`cronie` on Fedora and Arch) |
+
 ## Core
 
 | Doctor line | Meaning | Fix |
@@ -69,6 +86,14 @@ Start with doctor. It checks every part and prints the exact fix for anything th
 |---|---|---|
 | `no retired hooks or links left from older versions` | Nothing from an older ECX is left behind | Nothing to do |
 | `retired hooks or links from an older ECX remain` | An older install added hooks, vault search servers or skill links for parts ECX no longer ships (vault search, nightly jobs, the AI-tell guard, inbox nudge, session archive, read auto-allow, the personal OS pack), and they still point at files that are gone | Re-run `./install.sh --vault <same vault>`. Every install takes them out and prints each removal; nothing else is changed |
+
+## Agent mail watchdog (Linux, only after `watchdog on`)
+
+| Doctor line | Meaning | Fix |
+|---|---|---|
+| `watchdog running (systemd: ecx-wake)` | The `ecx-wake` user service is stopped or failed, so no agent is woken to answer its mail | Run `python3 ~/ecx/agent-sync/sync.py watchdog on`. If it stops again, read `journalctl --user -u ecx-wake` |
+| `watchdog stops when you log out (lingering is off)` | systemd stops your user services when your last session ends, the watchdog included, even if your agents keep running in tmux or over SSH. It starts again at your next login | Optional: run `loginctl enable-linger` (some systems ask for your password). It keeps running after you log out and starts at boot. `loginctl disable-linger` undoes it |
+| `watchdog runs from cron (no systemd user session)` | The service file is there, but there is no systemd user session to run it, and no cron line either | Add the cron line from the [Linux and WSL guide](linux-wsl.md), or turn on systemd (in WSL, `systemd=true` in `/etc/wsl.conf`) |
 
 ## Phone vault (optional)
 

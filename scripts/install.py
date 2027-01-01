@@ -15,6 +15,7 @@ import datetime
 import importlib.util
 import json
 import os
+import platform
 import re
 import shlex
 import shutil
@@ -65,6 +66,24 @@ CORE_SKILLS = {"boot"}
 
 def say(sym, msg):
     print(f"  {sym} {msg}")
+
+
+def in_wsl():
+    """Linux inside Windows: WSL names the distribution, and its kernel release says microsoft."""
+    return bool(os.environ.get("WSL_DISTRO_NAME")) or "microsoft" in platform.uname().release.lower()
+
+
+def on_windows_drive(path):
+    """WSL mounts Windows drives at /mnt/<letter>. Other folders under /mnt are ordinary Linux mounts."""
+    return bool(re.match(r"/mnt/[A-Za-z](/|$)", path))
+
+
+def warn_windows_drive(vault):
+    """Docs advice (docs/linux-wsl.md) at the moment it matters. A warning only: the install goes on."""
+    paths = [p for p in dict.fromkeys((vault, ECX)) if on_windows_drive(p)]
+    if paths and in_wsl():
+        say("!", f"on a Windows drive: {', '.join(paths)}. File permissions and skill links may not work there, and it "
+                 "is slower. Use a folder under ~ instead, such as ~/vault or ~/ecx.")
 
 
 def mkdir(path):
@@ -532,6 +551,10 @@ def setup_advanced(vault, mcp_path, vpath, images, env_prefix):
     vdir, vpy = ecx_advanced.venv_dir(HOME), ecx_advanced.venv_python(HOME)
     created = bool(prev.get("venv_created"))
     if os.path.isfile(vpy):
+        if not DRY and subprocess.run([vpy, "-m", "pip", "--version"], capture_output=True).returncode != 0:
+            say("!", f"{vdir.replace(HOME, '~')} has no pip, so its packages can't be installed. Delete that folder, "
+                     "then re-run with --with-search advanced. Advanced search was skipped.")
+            return None
         say("=", f"{vdir.replace(HOME, '~')} exists, reused")
     else:
         creator = os.environ.get("ECX_VENV_PYTHON") or PY
@@ -765,6 +788,7 @@ def main():
     print(f"\nECX: installing for {a.name}\n  vault: {vault}\n")
     if DRY:
         print("  DRY RUN: nothing below is changed on disk.\n")
+    warn_windows_drive(vault)
 
     migrate(vault, [gpath, vpath, cpath, cgpath], mpath)
 

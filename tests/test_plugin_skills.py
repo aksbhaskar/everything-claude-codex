@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from fake_tools import SKIP_WINDOWS, FakeTools  # noqa: E402
@@ -79,6 +80,54 @@ class Layout(unittest.TestCase):
                 self.assertEqual(json.load(f), before)
 
 
+class FallbackMessages(unittest.TestCase):
+    """When the plugin cannot be loaded, the installer says the skills are /boot, not /ecx:boot."""
+
+    def setUp(self):
+        sys.path.insert(0, os.path.join(ROOT, "scripts"))
+        import ecx_plugin
+        self.plugin = ecx_plugin
+        self.said = []
+
+    def say(self, mark, text):
+        self.said.append(text)
+
+    def register(self, have=None, market=None, run=None, claude="/fake/claude"):
+        plugin = self.plugin
+        with mock.patch.object(plugin, "claude_bin", return_value=claude), \
+                mock.patch.object(plugin, "installed", return_value=have), \
+                mock.patch.object(plugin, "_market", return_value=market), \
+                mock.patch.object(plugin, "_run", side_effect=run or [(0, "")]):
+            self.assertFalse(plugin.register(False, self.say))
+        return self.said[-1]
+
+    def test_without_the_claude_command(self):
+        out = self.register(claude=None)
+        self.assertTrue(out.endswith("(/boot, not /ecx:boot)"), out)
+        self.assertIn("once claude is on PATH", out)
+
+    def test_when_claude_cannot_list_its_plugins(self):
+        out = self.register(have=None)
+        self.assertTrue(out.endswith("(/boot, not /ecx:boot)"), out)
+        self.assertIn("could not list its plugins", out)
+
+    def test_when_another_marketplace_is_named_ecx(self):
+        out = self.register(have={}, market={"name": "ecx", "source": "directory",
+                                             "path": tempfile.mkdtemp()})
+        self.assertTrue(out.endswith("(/boot, not /ecx:boot)"), out)
+        self.assertIn("different marketplace", out)
+
+    def test_when_the_plugin_is_turned_off(self):
+        out = self.register(have={"ecx@ecx": False})
+        self.assertTrue(out.endswith("(/boot, not /ecx:boot)"), out)
+        self.assertIn("/plugin", out)
+
+    def test_when_a_plugin_step_fails(self):
+        out = self.register(have={}, run=[(1, "boom")])
+        self.assertTrue(out.endswith("(/boot, not /ecx:boot)"), out)
+        self.assertIn("failed", out)
+
+
 @SKIP_WINDOWS
 class Install(unittest.TestCase):
     def setUp(self):
@@ -146,6 +195,7 @@ class Install(unittest.TestCase):
         self.assertEqual(self.claude_calls(), [])
         self.assertEqual(self.links(".claude"), SKILLS)
         self.assertIn("turned off", out)
+        self.assertIn("/boot, not /ecx:boot", out)
 
     def test_a_moved_checkout_repoints_the_marketplace(self):
         self.env["FAKE_CLAUDE_PLUGINS"] = "ecx@ecx"
@@ -186,15 +236,24 @@ class Install(unittest.TestCase):
 
     def test_without_claude_skills_are_linked_as_before(self):
         self.env["ECX_CLAUDE_BIN"] = ""
-        self.install()
+        out = self.install()
         self.assertEqual(self.links(".claude"), SKILLS)
         self.assertEqual(self.links(".agents"), SKILLS)
+        self.assertIn("/boot, not /ecx:boot", out)
+        self.assertIn("once claude is on PATH", out)
 
     def test_a_failing_claude_falls_back_to_links(self):
         self.env["FAKE_CLAUDE_FAILS"] = "1"
         out = self.install()
         self.assertEqual(self.links(".claude"), SKILLS)
         self.assertIn("linked into", out)
+        self.assertIn("/boot, not /ecx:boot", out)
+
+    def test_a_different_marketplace_falls_back_to_links_and_says_boot(self):
+        self.env["FAKE_CLAUDE_MARKETS"] = json.dumps({"ecx": tempfile.mkdtemp()})
+        out = self.install()
+        self.assertEqual(self.links(".claude"), SKILLS)
+        self.assertIn("/boot, not /ecx:boot", out)
 
     def test_dry_run_registers_nothing(self):
         out = self.run_py(os.path.join(ROOT, "scripts", "install.py"), "--vault", self.vault, "--name", "Ada",
